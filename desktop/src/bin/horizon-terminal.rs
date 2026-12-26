@@ -50,11 +50,12 @@ fn main() {
 
         let cwd = Rc::new(RefCell::new(home_dir()));
 
+        let output_c = output.clone();
         let prompt_click = prompt.clone();
         prompt.connect_activate(move |entry| {
             let line = entry.text().to_string();
             entry.set_text("");
-            let buf = output.buffer();
+            let buf = output_c.buffer();
             let dir = cwd.borrow().clone();
             let shown_dir = if dir == home_dir() { "~".to_string() } else { dir.display().to_string() };
             buf.set_text(&format!("{}", buf.text(&buf.start_iter(), &buf.end_iter(), false)));
@@ -127,7 +128,7 @@ fn main() {
             let new_text = format!("{}{}", current, append);
             buf.set_text(&new_text);
             let mut end = buf.end_iter();
-            output.scroll_to_iter(&mut end, 0.0, false, 0.0, 0.0);
+            output_c.scroll_to_iter(&mut end, 0.0, false, 0.0, 0.0);
             prompt_click.grab_focus();
         });
 
