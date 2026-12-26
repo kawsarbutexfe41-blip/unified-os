@@ -99,6 +99,7 @@ fn main() {
             let fit = fit.clone();
             let status = status.clone();
             let actual_btn = actual_btn.clone();
+            let fit_btn = fit_btn.clone();
             move |_| {
                 *fit.borrow_mut() = true;
                 picture.set_can_shrink(true);
@@ -119,6 +120,7 @@ fn main() {
             let fit = fit.clone();
             let status = status.clone();
             let fit_btn = fit_btn.clone();
+            let actual_btn = actual_btn.clone();
             move |_| {
                 *fit.borrow_mut() = false;
                 picture.set_can_shrink(false);
