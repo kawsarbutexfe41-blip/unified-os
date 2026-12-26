@@ -21,7 +21,7 @@ Nothing in this guide claims that a build or test passed. Results are recorded b
 | Input | Value |
 |---|---|
 | Container image | `debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c` |
-| APT snapshot (`debian`, `trixie-updates`, `debian-security`) | `20261121T225354Z` |
+| APT snapshot (`debian`, `trixie-updates`, `debian-security`) | `20261218T000000Z` |
 | Archive areas | `main contrib` only (no non-free, no non-free-firmware, no firmware packages) |
 | GitHub Actions (full commit SHA pins) | `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1), `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2), `actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333` (v8.0.2) |
 
@@ -61,7 +61,7 @@ Any authorized Linux x86_64 host (8 GB+ RAM recommended, 30–40 GB free disk, r
 ```bash
 docker run --privileged --rm \
   -e CONTAINER_IMAGE="debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c" \
-  -e SNAPSHOT_DEBIAN=20261121T225354Z -e SNAPSHOT_SECURITY=20261121T225354Z \
+  -e SNAPSHOT_DEBIAN=20261218T000000Z -e SNAPSHOT_SECURITY=20261218T000000Z \
   -e GIT_COMMIT="$(git rev-parse HEAD)" \
   -v "$PWD:/workspace" -w /workspace \
   "debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c" \

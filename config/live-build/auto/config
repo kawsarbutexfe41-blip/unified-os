@@ -4,7 +4,7 @@
 # and pins the Debian archive to a controlled snapshot.
 set -eu
 
-SNAPSHOT_DEBIAN="${SNAPSHOT_DEBIAN:-20261121T225354Z}"
+SNAPSHOT_DEBIAN="${SNAPSHOT_DEBIAN:-20261218T000000Z}"
 SNAPSHOT_SECURITY="${SNAPSHOT_SECURITY:-$SNAPSHOT_DEBIAN}"
 DEBIAN_MIRROR="https://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/"
 SECURITY_MIRROR="https://snapshot.debian.org/archive/debian-security/${SNAPSHOT_SECURITY}/"

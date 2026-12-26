@@ -18,9 +18,9 @@ env:
   # Debian 13 (trixie) container pinned by immutable multi-arch manifest digest.
   # Tag review date: 2026-12-20; digest reviewed 2026-12-26.
   CONTAINER_IMAGE: debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
-  # Controlled APT snapshot after the Debian 13.8 (trixie) release on 2026-11-21.
-  SNAPSHOT_DEBIAN: "20261121T225354Z"
-  SNAPSHOT_SECURITY: "20261121T225354Z"
+  # Controlled APT snapshot aligned with the pinned container image (created 2026-12-18).
+  SNAPSHOT_DEBIAN: "20261218T000000Z"
+  SNAPSHOT_SECURITY: "20261218T000000Z"
   ARTIFACT_NAME: UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64
 
 jobs:
