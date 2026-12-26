@@ -1,0 +1,46 @@
+# Generated build outputs (never commit ISO images or build trees)
+/dist/*
+!/dist/.gitkeep
+/build/
+/artifacts/
+/out/
+*.iso
+*.iso.sha256
+*.img
+*.qcow2
+*.log
+
+# live-build scratch state
+config/live-build/.build/
+config/live-build/binary/
+config/live-build/cache/
+config/live-build/chroot/
+config/live-build/chroot.files
+config/live-build/chroot.package-lists
+config/live-build/config/binary
+config/live-build/config/chroot
+config/live-build/config/common
+config/live-build/config/source
+config/live-build/config/bootstrap
+config/live-build/config/chroot_archives
+config/live-build/config/binary_archives
+config/live-build/config/rootfs
+
+# Rust build outputs
+/desktop/target/
+**/target/
+**/*.rs.bk
+
+# QEMU / VirtualBox test scratch
+/test-scratch/
+/evidence-tmp/
+*.vdi
+*.vmdk
+*.vbox
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

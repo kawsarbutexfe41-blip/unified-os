@@ -1,0 +1,56 @@
+UNIFIED OS — Third-Party Notices (index; generated inventory is added to release artifacts)
+=========================================================================================
+
+UNIFIED OS is licensed under GPL-3.0-or-later for its original first-party source code
+(see LICENSE). Third-party components retain their own licenses and copyright notices.
+
+This file is an index of third-party components. Every installed Debian package keeps
+its complete copyright and license texts on the image under
+/usr/share/doc/<package>/copyright. Release artifacts ship a generated inventory
+(PACKAGE-MANIFEST.txt, THIRD_PARTY_NOTICES.txt) built from the actual installed package
+manifest of the ISO; that generated file is authoritative for a given release.
+
+Key third-party components in the Desktop Edition image (versions are recorded exactly in
+the generated package manifest for each build):
+
+- Debian GNU/Linux 13 "trixie" base and packages — each package under its own license
+  (DFSG-free main/contrib packages; see package copyright files). Debian is a registered
+  trademark of Software in the Public Interest, Inc.
+- Linux kernel (GPL-2.0) — Debian linux-image-amd64 package.
+- systemd (LGPL-2.1-or-later) — Debian package.
+- Wayland, wlroots 0.18, labwc (MIT / permissive licenses) — Debian packages.
+- greetd (GPL-3.0-or-later) and greetd-ipc (GPL-3.0-or-later) — Debian packages.
+- cage (MIT) — Debian package.
+- GTK 4 and GLib/GIO (LGPL-2.1-or-later) — Debian packages.
+- gtk4-layer-shell (MIT) — Debian package.
+- Mesa (MIT and other permissive licenses) — Debian packages.
+- NetworkManager (GPL-2.0-or-later), iwd (LGPL-2.1-or-later), BlueZ (GPL-2.0-or-later),
+  UPower (GPL-2.0-or-later), udisks2 (GPL-2.0-or-later), Polkit (LGPL-2.1-or-later).
+- ALSA/CoreAudio utilities (GPL/LGPL as per package copyright).
+- Calamares (GPL-3.0-or-later) and Calamares configuration/branding — used as the
+  installer backend; its QML modules and branding remain under their licenses.
+- Firefox ESR (MPL-2.0 and others) — optional installed web browser package; Debian
+  copyright terms apply. Mozilla, Firefox, and related marks are trademarks of the Mozilla
+  Foundation.
+- Wine (LGPL-2.1-or-later) — optional, installed only on explicit user request/package
+  profile; no Microsoft assets are bundled.
+- Waydroid (GPL-3.0-or-later) — optional, installed-system only, not part of the default
+  minimal image; Android images/GApps are never bundled.
+
+Rust crates linked into first-party binaries: source, versions, and licenses are recorded
+from the Cargo.lock dependency set at build time; all Debian-packaged crates retain their
+upstream licenses (MIT/Apache-2.0/LGPL-2.1-or-later etc.). The generated notices file
+lists the complete set for a release.
+
+Non-free firmware policy:
+- The first minimal image and the default Desktop Edition package set exclude the
+  non-free-firmware archive component. No non-free firmware package is included by
+  default. A future optional firmware profile requires per-package license audit and
+  updated notices before redistribution.
+
+Trademarks and names:
+- "UNIFIED OS" is a provisional project name; no claim of a registered trademark.
+- All other product and company names are the property of their respective owners.
+
+This file is not legal advice and is not a substitute for a complete license review before
+public release. See reports/LICENSING_AUDIT.md and reports/LICENSING_AUDIT_FINAL.md.
