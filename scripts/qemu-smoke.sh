@@ -60,8 +60,8 @@ run_mode() {
   fi
   cmd+=(-drive "file=$ISO,media=cdrom,readonly=on")
 
-  echo "[qemu-smoke] mode=$mode accel=$ACCEL cpu=$CPU timeout=${BOOT_TIMEOUT}s"
-  printf '[qemu-smoke] command:'; printf ' %q' "${cmd[@]}"; echo
+  echo "[qemu-smoke] mode=$mode accel=$ACCEL cpu=$CPU timeout=${BOOT_TIMEOUT}s" >&2
+  printf '[qemu-smoke] command:' >&2; printf ' %q' "${cmd[@]}" >&2; echo >&2
   "${cmd[@]}" >"$tmpdir/qemu-stdout.log" 2>&1 &
   local qpid=$!
   local waited=0 status="timeout" marker_ok=0 login_ok=0 greeter_ok=0

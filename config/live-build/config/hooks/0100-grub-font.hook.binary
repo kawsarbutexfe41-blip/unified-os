@@ -1,0 +1,37 @@
+#!/bin/sh
+# UNIFIED OS binary customization hook (runs on the build host during lb binary).
+# Ensures GRUB can find its unicode font on the ISO (UEFI) and that ISOLINUX
+# emits to the serial console (BIOS), so QEMU smoke tests can observe boot.
+set -eu
+
+HOOK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+LB_ROOT=$(CDPATH= cd -- "$HOOK_DIR/../.." && pwd)
+CHROOT="$LB_ROOT/chroot"
+BINARY="$LB_ROOT/binary"
+
+# --- GRUB unicode font (UEFI) ------------------------------------------------
+if [ -f "$CHROOT/usr/share/grub/unicode.pf2" ]; then
+    mkdir -p "$BINARY/boot/grub/fonts"
+    cp -f "$CHROOT/usr/share/grub/unicode.pf2" "$BINARY/boot/grub/fonts/unicode.pf2"
+    echo "unified binary hook: copied unicode.pf2"
+elif [ -f "$CHROOT/usr/share/grub/fonts/unicode.pf2" ]; then
+    mkdir -p "$BINARY/boot/grub/fonts"
+    cp -f "$CHROOT/usr/share/grub/fonts/unicode.pf2" "$BINARY/boot/grub/fonts/unicode.pf2"
+    echo "unified binary hook: copied unicode.pf2 (fonts/)"
+else
+    echo "unified binary hook: WARNING unicode.pf2 not found in chroot" >&2
+fi
+
+# --- ISOLINUX serial console (BIOS) -----------------------------------------
+ISOLINUX_CFG="$BINARY/isolinux/isolinux.cfg"
+if [ -f "$ISOLINUX_CFG" ]; then
+    if ! grep -qE '^[[:space:]]*SERIAL' "$ISOLINUX_CFG"; then
+        tmp="$ISOLINUX_CFG.tmp"
+        {
+            printf 'SERIAL 0 115200\nCONSOLE 1\n'
+            cat "$ISOLINUX_CFG"
+        } > "$tmp"
+        mv -f "$tmp" "$ISOLINUX_CFG"
+        echo "unified binary hook: added SERIAL/CONSOLE to isolinux.cfg"
+    fi
+fi
