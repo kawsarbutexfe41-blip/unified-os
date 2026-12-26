@@ -278,7 +278,7 @@ pub fn collect_sections() -> BundleSections {
 /// Redact every section, returning the redacted sections and per-section summaries.
 pub fn redact_sections(sections: &BundleSections) -> (BundleSections, RedactionSummary) {
     let mut total = RedactionSummary::default();
-    let mut add = |s: &mut RedactionSummary| {
+    let mut add = |s: &RedactionSummary| {
         total.total += s.total;
         total.serial_values += s.serial_values;
         total.ipv4 += s.ipv4;
@@ -287,17 +287,17 @@ pub fn redact_sections(sections: &BundleSections) -> (BundleSections, RedactionS
         total.emails += s.emails;
     };
     let (system, s1) = redact_text(&sections.system);
-    add(&mut s1);
+    add(&s1);
     let (boot, s2) = redact_text(&sections.boot);
-    add(&mut s2);
+    add(&s2);
     let (hardware, s3) = redact_text(&sections.hardware);
-    add(&mut s3);
+    add(&s3);
     let (resources, s4) = redact_text(&sections.resources);
-    add(&mut s4);
+    add(&s4);
     let (errors, s5) = redact_text(&sections.errors);
-    add(&mut s5);
+    add(&s5);
     let (processes, s6) = redact_text(&sections.processes);
-    add(&mut s6);
+    add(&s6);
     (
         BundleSections {
             system,

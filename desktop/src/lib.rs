@@ -6,6 +6,8 @@
 //!
 //! Copyright (C) 2026 UNIFIED OS Project. SPDX-License-Identifier: GPL-3.0-or-later
 
+use gtk4::prelude::*;
+
 pub mod branding;
 pub mod catalog;
 pub mod diag;
