@@ -226,14 +226,12 @@ fn main() {
         }
         android_card.append(&status_row);
         android_card.append(&ui::kv_row("Kernel release", &binder.kernel_release));
-        android_card.append(&ui::kv_row(
-            "Android binder devices",
-            if binder.device_present {
-                &binder.device_paths.join(", ")
-            } else {
-                "not present"
-            },
-        ));
+        let binder_device_text = if binder.device_present {
+            binder.device_paths.join(", ")
+        } else {
+            "not present".to_string()
+        };
+        android_card.append(&ui::kv_row("Android binder devices", &binder_device_text));
         android_card.append(&ui::kv_row(
             "Waydroid runtime",
             if binder.waydroid_installed { "installed" } else { "not installed" },
