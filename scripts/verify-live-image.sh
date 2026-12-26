@@ -17,7 +17,9 @@ fail=0
   echo
   echo "== ISO files (live boot + squashfs) =="
   listing="$(xorriso -indev "$ISO" -find / -type f 2>/dev/null | sort)"
-  printf '%s\n' "$listing" | grep -E '^/(live/(vmlinuz|initrd|filesystem\.squashfs)|boot/grub/|isolinux/|EFI/|\.disk/)' | head -n 80
+  # xorriso wraps ISO paths in single quotes; strip them for stable matching.
+  listing="${listing//\'/}"
+  printf '%s\n' "$listing" | grep -E '^/(live/(vmlinuz|initrd|filesystem\.squashfs)|boot/grub/|isolinux/|EFI/|\.disk/)' | head -n 80 || true
 
   echo
   for need in '/live/filesystem.squashfs' '/boot/grub/grub.cfg' '/isolinux/isolinux.cfg' '/EFI/boot/'; do
