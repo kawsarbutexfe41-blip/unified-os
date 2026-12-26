@@ -93,7 +93,7 @@ fail=0
   echo "== chroot dpkg assertions =="
   if [ -f "$CHROOT_DIR/var/lib/dpkg/status" ]; then
     for pkg in live-boot live-config live-config-systemd systemd labwc greetd cage \
-               libgtk-4-1 libgtk4-layer-shell0 linux-image-amd64 linux-image-6.12.117+deb13-amd64 \
+               libgtk-4-1 libgtk4-layer-shell0 linux-image-amd64 linux-image-6.12.122+deb13-amd64 \
                dunst libpam-systemd lxpolkit firefox-esr grub-pc-bin grub-efi-amd64-bin; do
       if dpkg-query --admindir="$CHROOT_DIR/var/lib/dpkg" -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed'; then
         echo "CHECK OK: package installed: $pkg"
