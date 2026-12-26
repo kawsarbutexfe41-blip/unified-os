@@ -184,7 +184,7 @@ fn main() {
         });
         root.append(&bar);
         window.set_child(Some(&root));
-        window.set_focus(Some(&entry));
+        gtk4::prelude::GtkWindowExt::set_focus(&window, Some(&entry));
         window.present();
     });
 

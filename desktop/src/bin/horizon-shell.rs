@@ -474,6 +474,7 @@ fn main() {
 
     let (tx, rx) = std::sync::mpsc::channel::<String>();
     spawn_listener(tx);
+    let rx = Rc::new(RefCell::new(rx));
     // If this is the first instance, any commands passed on its command line are
     // applied once the UI is built (normally there are none from autostart).
     let pending: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(commands));
@@ -1175,6 +1176,8 @@ fn main() {
             refresh_notif,
         };
         let handles_cell: Rc<RefCell<Option<Handles>>> = Rc::new(RefCell::new(Some(handles)));
+        let pending = pending.clone();
+        let rx = rx.clone();
         glib::timeout_add_local(Duration::from_millis(120), move || {
             if let Some(h) = handles_cell.borrow().as_ref() {
                 let pending_now: Vec<String> = {
@@ -1184,8 +1187,12 @@ fn main() {
                 for cmd in pending_now {
                     handle_command(&cmd, h);
                 }
-                while let Ok(cmd) = rx.try_recv() {
-                    handle_command(&cmd, h);
+                loop {
+                    let next = rx.borrow().try_recv();
+                    match next {
+                        Ok(cmd) => handle_command(&cmd, h),
+                        Err(_) => break,
+                    }
                 }
             }
             glib::ControlFlow::Continue
