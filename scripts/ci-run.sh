@@ -13,6 +13,12 @@ SNAPSHOT_SECURITY="${SNAPSHOT_SECURITY:-$SNAPSHOT_DEBIAN}"
 CONTAINER_IMAGE="${CONTAINER_IMAGE:-debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c}"
 export CONTAINER_IMAGE
 
+# snapshot.debian.org keeps the original signed InRelease files, whose Valid-Until
+# window has usually elapsed by the time a pinned snapshot is built. Signature and
+# package-hash verification stay enabled; only the age check is disabled for the
+# immutable snapshot.
+APT_SNAPSHOT_OPTS=(-o Acquire::Check-Valid-Until=false)
+
 reset_apt_sources() {
   mkdir -p /etc/apt/sources.list.d
   rm -f /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list
@@ -27,8 +33,8 @@ bootstrap_ca_certificates() {
   cat > /etc/apt/sources.list <<EOF
 deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/ trixie main
 EOF
-  apt-get update || return 1
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates || return 1
+  apt-get "${APT_SNAPSHOT_OPTS[@]}" update || return 1
+  DEBIAN_FRONTEND=noninteractive apt-get "${APT_SNAPSHOT_OPTS[@]}" install -y --no-install-recommends ca-certificates || return 1
   [ -s /etc/ssl/certs/ca-certificates.crt ] || return 1
 }
 
@@ -40,12 +46,12 @@ deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.
 deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/ trixie-updates main contrib
 deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian-security/${SNAPSHOT_SECURITY}/ trixie-security main contrib
 EOF
-  apt-get update || return 1
+  apt-get "${APT_SNAPSHOT_OPTS[@]}" update || return 1
 }
 
 install_build_deps() {
   echo "[ci] installing build/test dependencies"
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  DEBIAN_FRONTEND=noninteractive apt-get "${APT_SNAPSHOT_OPTS[@]}" install -y --no-install-recommends \
     ca-certificates git curl python3 xz-utils file \
     live-build debootstrap xorriso squashfs-tools dosfstools gdisk parted mtools \
     grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed shim-signed grub-pc-bin grub-common \

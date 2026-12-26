@@ -44,6 +44,7 @@ lb config noauto \
   --compression xz \
   --checksums sha256 \
   --apt apt \
+  --apt-options "-o Acquire::Check-Valid-Until=false" \
   --apt-recommends false \
   --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8 locales=en_US.UTF-8 keyboard-layouts=us username=user" \
   --iso-application "UNIFIED OS" \
