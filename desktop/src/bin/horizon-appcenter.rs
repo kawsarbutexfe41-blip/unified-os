@@ -602,10 +602,11 @@ fn main() {
             let do_check = do_check_updates.clone();
             move |_| {
                 let info_c = upd_info.clone();
+                let do_check_c = do_check.clone();
                 start_operation("Refresh package lists", vec!["update".into()], &op_ui, &busy, move |ok| {
                     if ok {
                         info_c.set_text("Package lists refreshed.");
-                        do_check();
+                        do_check_c();
                     } else {
                         info_c.set_text("Refreshing package lists failed (offline or unreachable repository). See the Activity page.");
                     }
