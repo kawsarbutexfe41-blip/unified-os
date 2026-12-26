@@ -1,0 +1,11 @@
+# Normalize all text files to LF in the repository and in working trees so shell
+# scripts, hooks and configs never pick up CRLF line endings on Windows checkouts.
+* text=auto eol=lf
+
+# Binary assets (if added later)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary

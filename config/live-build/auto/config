@@ -1,0 +1,52 @@
+#!/bin/sh
+# live-build configuration for UNIFIED OS Desktop Evaluation 1.0 (amd64).
+# Invoked by `lb config`; keeps archive areas to main+contrib (no non-free firmware)
+# and pins the Debian archive to a controlled snapshot.
+set -eu
+
+SNAPSHOT_DEBIAN="${SNAPSHOT_DEBIAN:-20261121T225354Z}"
+SNAPSHOT_SECURITY="${SNAPSHOT_SECURITY:-$SNAPSHOT_DEBIAN}"
+DEBIAN_MIRROR="https://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/"
+SECURITY_MIRROR="https://snapshot.debian.org/archive/debian-security/${SNAPSHOT_SECURITY}/"
+
+lb config noauto \
+  --mode debian \
+  --distribution trixie \
+  --parent-distribution trixie \
+  --architectures amd64 \
+  --linux-flavours amd64 \
+  --linux-packages linux-image \
+  --binary-image iso-hybrid \
+  --bootloaders "syslinux grub-efi" \
+  --uefi-secure-boot disable \
+  --initramfs live-boot \
+  --initsystem systemd \
+  --debian-installer none \
+  --memtest none \
+  --archive-areas "main contrib" \
+  --firmware-chroot false \
+  --firmware-binary false \
+  --security true \
+  --updates true \
+  --backports false \
+  --mirror-bootstrap "$DEBIAN_MIRROR" \
+  --mirror-chroot "$DEBIAN_MIRROR" \
+  --mirror-chroot-security "$SECURITY_MIRROR" \
+  --mirror-binary "$DEBIAN_MIRROR" \
+  --mirror-binary-security "$SECURITY_MIRROR" \
+  --parent-mirror-bootstrap "$DEBIAN_MIRROR" \
+  --parent-mirror-chroot "$DEBIAN_MIRROR" \
+  --parent-mirror-chroot-security "$SECURITY_MIRROR" \
+  --parent-mirror-binary "$DEBIAN_MIRROR" \
+  --parent-mirror-binary-security "$SECURITY_MIRROR" \
+  --chroot-filesystem squashfs \
+  --chroot-squashfs-compression-type zstd \
+  --compression xz \
+  --checksums sha256 \
+  --apt apt \
+  --apt-recommends false \
+  --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8 locales=en_US.UTF-8 keyboard-layouts=us username=user" \
+  --iso-application "UNIFIED OS" \
+  --iso-preparer "UNIFIED OS build (live-build)" \
+  --iso-publisher "UNIFIED OS" \
+  --iso-volume "UNIFIED-OS-1.0-AMD64"

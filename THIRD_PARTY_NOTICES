@@ -26,16 +26,18 @@ the generated package manifest for each build):
 - Mesa (MIT and other permissive licenses) — Debian packages.
 - NetworkManager (GPL-2.0-or-later), iwd (LGPL-2.1-or-later), BlueZ (GPL-2.0-or-later),
   UPower (GPL-2.0-or-later), udisks2 (GPL-2.0-or-later), Polkit (LGPL-2.1-or-later).
-- ALSA/CoreAudio utilities (GPL/LGPL as per package copyright).
-- Calamares (GPL-3.0-or-later) and Calamares configuration/branding — used as the
-  installer backend; its QML modules and branding remain under their licenses.
-- Firefox ESR (MPL-2.0 and others) — optional installed web browser package; Debian
-  copyright terms apply. Mozilla, Firefox, and related marks are trademarks of the Mozilla
-  Foundation.
-- Wine (LGPL-2.1-or-later) — optional, installed only on explicit user request/package
-  profile; no Microsoft assets are bundled.
-- Waydroid (GPL-3.0-or-later) — optional, installed-system only, not part of the default
-  minimal image; Android images/GApps are never bundled.
+- PipeWire, WirePlumber and ALSA utilities (MIT / GPL / LGPL as per package copyright).
+- Firefox ESR (MPL-2.0 and others) — installed web browser package used by the Browser
+  app; Debian copyright terms apply. Mozilla, Firefox, and related marks are trademarks of
+  the Mozilla Foundation.
+- Wine (LGPL-2.1-or-later) — optional, not installed in the default image; installed only
+  on explicit user request through APT; no Microsoft assets are bundled.
+- Waydroid (GPL-3.0-or-later) — optional, not installed in the default image; requires a
+  binder-capable kernel; Android images/GApps are never bundled.
+
+The UNIFIED OS installer (Horizon Installer: `horizon-installer` UI and
+`horizon-install-engine`) is first-party code under GPL-3.0-or-later. Calamares is not
+used or included.
 
 Rust crates linked into first-party binaries: source, versions, and licenses are recorded
 from the Cargo.lock dependency set at build time; all Debian-packaged crates retain their

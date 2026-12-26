@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Files
+Comment=Browse files, folders and removable storage
+Exec=/usr/bin/horizon-files
+Icon=system-file-manager
+Terminal=false
+Categories=Utility;FileManager;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Files
+X-UNIFIEDOS-Builtin=true

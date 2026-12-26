@@ -1,0 +1,89 @@
+[package]
+name = "horizon-desktop"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "UNIFIED OS first-party GTK4 desktop suite (shell, applications, installer, diagnostics)"
+publish = false
+
+[lib]
+name = "horizon_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "horizon-shell"
+path = "src/bin/horizon-shell.rs"
+
+[[bin]]
+name = "horizon-greeter"
+path = "src/bin/horizon-greeter.rs"
+
+[[bin]]
+name = "horizon-files"
+path = "src/bin/horizon-files.rs"
+
+[[bin]]
+name = "horizon-settings"
+path = "src/bin/horizon-settings.rs"
+
+[[bin]]
+name = "horizon-taskman"
+path = "src/bin/horizon-taskman.rs"
+
+[[bin]]
+name = "horizon-terminal"
+path = "src/bin/horizon-terminal.rs"
+
+[[bin]]
+name = "horizon-editor"
+path = "src/bin/horizon-editor.rs"
+
+[[bin]]
+name = "horizon-viewer"
+path = "src/bin/horizon-viewer.rs"
+
+[[bin]]
+name = "horizon-browser"
+path = "src/bin/horizon-browser.rs"
+
+[[bin]]
+name = "horizon-archive"
+path = "src/bin/horizon-archive.rs"
+
+[[bin]]
+name = "horizon-sysinfo"
+path = "src/bin/horizon-sysinfo.rs"
+
+[[bin]]
+name = "horizon-appcenter"
+path = "src/bin/horizon-appcenter.rs"
+
+[[bin]]
+name = "horizon-compat"
+path = "src/bin/horizon-compat.rs"
+
+[[bin]]
+name = "horizon-diagnostics"
+path = "src/bin/horizon-diagnostics.rs"
+
+[[bin]]
+name = "horizon-installer"
+path = "src/bin/horizon-installer.rs"
+
+[[bin]]
+name = "horizon-perf-set"
+path = "src/bin/horizon-perf-set.rs"
+
+[dependencies]
+gtk4 = "0.9"
+gtk4-layer-shell = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"
+panic = "abort"

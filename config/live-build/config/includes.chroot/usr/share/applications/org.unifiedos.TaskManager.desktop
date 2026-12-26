@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Task Manager
+Comment=Inspect running processes and memory use
+Exec=/usr/bin/horizon-taskman
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true
+StartupWMClass=org.unifiedos.TaskManager
+X-UNIFIEDOS-Builtin=true

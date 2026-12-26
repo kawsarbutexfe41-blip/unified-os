@@ -1,0 +1,550 @@
+#!/usr/bin/env bash
+# UNIFIED OS privileged installer engine (runs as root via pkexec).
+#
+# It validates every argument again, refuses live/mounted/too-small targets,
+# partitions the selected whole disk as GPT (BIOS boot + EFI System Partition +
+# ext4 root), copies the live filesystem, prepares accounts/locale/bootloader for
+# BIOS and UEFI, and writes machine-readable progress markers to the log:
+#   STEP|<percent>|<message>
+#   ERROR|<message>
+#   DONE
+#
+# The account password is read from the first line of stdin and is never passed
+# on the command line or written to the log.
+set -Eeuo pipefail
+umask 022
+
+MNT="${UNIFIED_INSTALL_MNT:-/mnt/unified-target}"
+SEED_MOUNT="/mnt/unified-autoinstall"
+ROOT_MOUNTED=0
+ESP_MOUNTED=0
+BINDS_MOUNTED=0
+LOG=""
+TARGET=""
+HOSTNAME_ARG=""
+USERNAME=""
+FULLNAME=""
+LOCALE="en_US.UTF-8"
+TIMEZONE="UTC"
+KEYBOARD="us"
+UNATTENDED=0
+
+cleanup() {
+  set +e
+  if [ "${BINDS_MOUNTED:-0}" = "1" ]; then
+    umount "$MNT/dev/pts" 2>/dev/null
+    umount "$MNT/dev" 2>/dev/null
+    umount "$MNT/proc" 2>/dev/null
+    umount "$MNT/sys" 2>/dev/null
+    BINDS_MOUNTED=0
+  fi
+  if [ "${ESP_MOUNTED:-0}" = "1" ]; then
+    umount "$MNT/boot/efi" 2>/dev/null || umount -l "$MNT/boot/efi" 2>/dev/null
+    ESP_MOUNTED=0
+  fi
+  if [ "${ROOT_MOUNTED:-0}" = "1" ]; then
+    umount "$MNT" 2>/dev/null || umount -l "$MNT" 2>/dev/null
+    ROOT_MOUNTED=0
+  fi
+}
+
+on_err() {
+  local rc=$?
+  # ERR traps are inherited by subshells (set -E). Only the main shell should
+  # report and clean up; a failing subshell just returns its status to the parent.
+  if [ "${BASHPID:-$$}" != "$$" ]; then
+    exit "$rc"
+  fi
+  trap - ERR
+  echo "ERROR|Unexpected failure (exit $rc) at line ${1:-unknown}."
+  cleanup
+  exit "$rc"
+}
+
+fail() {
+  trap - ERR
+  echo "ERROR|$*"
+  cleanup
+  exit 1
+}
+
+trap 'on_err "$LINENO"' ERR
+
+usage() {
+  cat <<'EOF'
+Usage: horizon-install-engine --target /dev/DISK --hostname NAME --username NAME
+         --fullname "Display Name" --locale LOCALE --timezone AREA/CITY
+         --keyboard LAYOUT --log LOGFILE [--unattended]
+
+The account password is read from the first line of standard input.
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --target) [ "$#" -ge 2 ] || { echo "ERROR|--target needs a value" >&2; exit 2; }; TARGET="$2"; shift 2 ;;
+    --hostname) [ "$#" -ge 2 ] || { echo "ERROR|--hostname needs a value" >&2; exit 2; }; HOSTNAME_ARG="$2"; shift 2 ;;
+    --username) [ "$#" -ge 2 ] || { echo "ERROR|--username needs a value" >&2; exit 2; }; USERNAME="$2"; shift 2 ;;
+    --fullname) [ "$#" -ge 2 ] || { echo "ERROR|--fullname needs a value" >&2; exit 2; }; FULLNAME="$2"; shift 2 ;;
+    --locale) [ "$#" -ge 2 ] || { echo "ERROR|--locale needs a value" >&2; exit 2; }; LOCALE="$2"; shift 2 ;;
+    --timezone) [ "$#" -ge 2 ] || { echo "ERROR|--timezone needs a value" >&2; exit 2; }; TIMEZONE="$2"; shift 2 ;;
+    --keyboard) [ "$#" -ge 2 ] || { echo "ERROR|--keyboard needs a value" >&2; exit 2; }; KEYBOARD="$2"; shift 2 ;;
+    --log) [ "$#" -ge 2 ] || { echo "ERROR|--log needs a value" >&2; exit 2; }; LOG="$2"; shift 2 ;;
+    --unattended) UNATTENDED=1; shift ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo "ERROR|Unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+if [ -n "$LOG" ]; then
+  if [ -L "$LOG" ]; then
+    echo "ERROR|Refusing to write the installer log through a symbolic link." >&2
+    exit 2
+  fi
+  mkdir -p "$(dirname "$LOG")" 2>/dev/null || true
+  : > "$LOG"
+  chmod 0644 "$LOG"
+  exec >>"$LOG" 2>&1
+fi
+
+echo "UNIFIED OS installer engine starting at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "log=$LOG target=$TARGET unattended=$UNATTENDED"
+
+# Read the password from stdin (never argv, never logged).
+PASSWORD=""
+IFS= read -r PASSWORD || true
+
+# ---------------------------------------------------------------------------
+# Input validation (the GUI validates too; the engine trusts nothing)
+# ---------------------------------------------------------------------------
+
+is_reserved_username() {
+  case "$1" in
+    root|greeter|user|daemon|bin|sys|sync|games|man|lp|mail|news|uucp|proxy|www-data|backup|list|irc|nobody|systemd-network|systemd-timesync|sshd|messagebus|polkitd) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+validate_inputs() {
+  [ -n "$TARGET" ] || fail "No target disk was specified (--target)."
+  case "$TARGET" in
+    /dev/*) ;;
+    *) fail "Target must be a device path under /dev." ;;
+  esac
+
+  [ -n "$HOSTNAME_ARG" ] || fail "No computer name (hostname) was specified."
+  printf '%s' "$HOSTNAME_ARG" | grep -Eq '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$' \
+    || fail "Invalid computer name '$HOSTNAME_ARG'. Use lowercase letters, digits and '-' (not starting or ending with '-')."
+  printf '%s' "$HOSTNAME_ARG" | grep -Eq '[a-z]' \
+    || fail "Computer name must contain at least one letter."
+
+  printf '%s' "$USERNAME" | grep -Eq '^[a-z_][a-z0-9_-]{0,31}$' \
+    || fail "Invalid user name '$USERNAME'. Use lowercase letters, digits, '_' and '-', starting with a letter or underscore."
+  if is_reserved_username "$USERNAME"; then
+    fail "The user name '$USERNAME' is reserved for the system."
+  fi
+
+  FULLNAME="$(printf '%s' "$FULLNAME" | tr -d '\r\n' | tr ':' ' ')"
+  if [ "${#FULLNAME}" -gt 80 ]; then
+    fail "Full name must be 80 characters or fewer."
+  fi
+  [ -n "$FULLNAME" ] || FULLNAME="UNIFIED OS User"
+
+  case "$LOCALE" in
+    en_US.UTF-8|en_GB.UTF-8|bn_BD.UTF-8|de_DE.UTF-8|es_ES.UTF-8|fr_FR.UTF-8) ;;
+    *) fail "Unsupported locale '$LOCALE'." ;;
+  esac
+
+  case "$TIMEZONE" in
+    ""|/*|*..*|*[!A-Za-z0-9_+/-]*) fail "Invalid timezone '$TIMEZONE'." ;;
+  esac
+  if [ ! -f "/usr/share/zoneinfo/$TIMEZONE" ]; then
+    fail "Unknown timezone '$TIMEZONE' (no such file in /usr/share/zoneinfo)."
+  fi
+
+  case "$KEYBOARD" in
+    us|gb|de|fr|es|bd) ;;
+    *) fail "Unsupported keyboard layout '$KEYBOARD'." ;;
+  esac
+
+  [ -n "$PASSWORD" ] || fail "No account password was provided on standard input."
+  local pw_len=${#PASSWORD}
+  [ "$pw_len" -ge 8 ] || fail "Password must be at least 8 characters long."
+  [ "$pw_len" -le 128 ] || fail "Password must be 128 characters or fewer."
+  case "$PASSWORD" in
+    *:*) fail "Password must not contain ':' characters." ;;
+  esac
+  if printf '%s' "$PASSWORD" | grep -Eq '^[0-9]+$'; then
+    fail "Password must contain at least one letter, not only digits."
+  fi
+  if printf '%s' "$PASSWORD" | grep -Eq '^[A-Za-z]+$'; then
+    fail "Password must contain at least one digit or symbol, not only letters."
+  fi
+  local lower_pw lower_user
+  lower_pw="$(printf '%s' "$PASSWORD" | tr 'A-Z' 'a-z')"
+  lower_user="$(printf '%s' "$USERNAME" | tr 'A-Z' 'a-z')"
+  case "$lower_pw" in
+    *"$lower_user"*) fail "Password must not contain the user name." ;;
+  esac
+}
+
+backing_disk_of() {
+  local path="$1" src pk
+  src="$(findmnt -n -o SOURCE --target "$path" 2>/dev/null | head -n1 || true)"
+  [ -n "$src" ] || return 0
+  src="${src%%\[*}"
+  if [ -b "$src" ]; then
+    pk="$(lsblk -no PKNAME "$src" 2>/dev/null | head -n1 | tr -d '[:space:]' || true)"
+    if [ -n "$pk" ]; then
+      printf '/dev/%s\n' "$pk"
+    else
+      readlink -f "$src"
+    fi
+  fi
+}
+
+part_path() {
+  case "$1" in
+    *[0-9]) printf '%sp%s\n' "$1" "$2" ;;
+    *) printf '%s%s\n' "$1" "$2" ;;
+  esac
+}
+
+step() {
+  local pct="$1"
+  shift
+  echo "STEP|${pct}|$*"
+}
+
+# ---------------------------------------------------------------------------
+# Target disk safety checks
+# ---------------------------------------------------------------------------
+
+TARGET_NAME=""
+TARGET_SIZE_BYTES=0
+MIN_DISK_BYTES=8589934592
+
+check_target() {
+  step 2 "Checking target disk safety rules for $TARGET"
+  TARGET="$(readlink -f "$TARGET")"
+  case "$TARGET" in
+    /dev/*) ;;
+    *) fail "Target must resolve to a device under /dev." ;;
+  esac
+  [ -b "$TARGET" ] || fail "Target $TARGET is not a block device."
+  TARGET_NAME="$(basename "$TARGET")"
+  case "$TARGET_NAME" in
+    loop*|ram*|zram*|sr*|fd*|dm-*|md*|nbd*)
+      fail "Target $TARGET is not a supported whole disk (loop, ram, optical, mapper and network block devices are refused)."
+      ;;
+  esac
+  local dtype ro
+  dtype="$(lsblk -dn -o TYPE "$TARGET" 2>/dev/null | tr -d '[:space:]' || true)"
+  [ "$dtype" = "disk" ] || fail "Target $TARGET must be a whole disk (detected type: '${dtype:-unknown}'). Partitions and optical drives are refused."
+  ro="$(lsblk -dn -o RO "$TARGET" 2>/dev/null | tr -d '[:space:]' || true)"
+  [ "$ro" = "0" ] || fail "Target $TARGET is read-only."
+
+  TARGET_SIZE_BYTES="$(lsblk -bdn -o SIZE "$TARGET" 2>/dev/null | tr -d '[:space:]' || true)"
+  case "$TARGET_SIZE_BYTES" in
+    ""|*[!0-9]*) fail "Could not determine the size of $TARGET." ;;
+  esac
+  if [ "$TARGET_SIZE_BYTES" -lt "$MIN_DISK_BYTES" ]; then
+    fail "Target $TARGET is too small (${TARGET_SIZE_BYTES} bytes). At least 8 GiB is required; 25 GB or larger is recommended."
+  fi
+
+  # Refuse the running live medium's backing disk explicitly.
+  local mp bd
+  for mp in /run/live/medium /lib/live/mount/medium; do
+    if mountpoint -q "$mp" 2>/dev/null; then
+      bd="$(backing_disk_of "$mp" || true)"
+      if [ -n "$bd" ] && [ "$(readlink -f "$bd")" = "$TARGET" ]; then
+        fail "Target $TARGET is the disk holding the running live image medium. Installing over the live boot disk is refused."
+      fi
+    fi
+  done
+
+  # Refuse if the disk or ANY of its partitions/children is mounted or used as swap.
+  if lsblk -nr -o MOUNTPOINT "$TARGET" 2>/dev/null | grep -q '[^[:space:]]'; then
+    fail "Target $TARGET or one of its partitions is mounted. The installer refuses to erase mounted or live disks."
+  fi
+  if findmnt -rn -S "$TARGET" -o TARGET 2>/dev/null | grep -q .; then
+    fail "Target $TARGET is mounted. The installer refuses to erase mounted or live disks."
+  fi
+  local swapname
+  for swapname in $(swapon --show=NAME --noheadings 2>/dev/null || true); do
+    case "$swapname" in
+      "$TARGET"|"$TARGET"p*|"$TARGET"[0-9]*) fail "Target $TARGET or one of its partitions is active swap. The installer refuses to erase mounted or live disks." ;;
+    esac
+  done
+
+  # Refuse if any partition of the target is held by device-mapper/LVM.
+  local holders
+  holders="$(lsblk -nr -o NAME,TYPE "$TARGET" 2>/dev/null | awk '$2=="lvm" || $2=="crypt" || $2=="dm" {print $1}' || true)"
+  if [ -n "$holders" ]; then
+    fail "Target $TARGET has active device-mapper/LVM/crypt devices: $(echo "$holders" | tr '\n' ' '). Deactivate them first."
+  fi
+
+  resolve_required_tools
+  echo "Target accepted: $TARGET ($TARGET_NAME, ${TARGET_SIZE_BYTES} bytes)"
+}
+
+resolve_required_tools() {
+  local tool
+  for tool in parted partprobe wipefs mkfs.fat mkfs.ext4 rsync mount umount blkid sfdisk lsblk findmnt chroot grub-install update-grub update-initramfs useradd userdel chpasswd locale-gen; do
+    command -v "$tool" >/dev/null 2>&1 || fail "Required installer tool '$tool' is missing from this live image."
+  done
+}
+
+in_chroot() {
+  chroot "$MNT" /usr/bin/env -i \
+    HOME=/root TERM=dumb \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+    "$@"
+}
+
+# ---------------------------------------------------------------------------
+# Run
+# ---------------------------------------------------------------------------
+
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+validate_inputs
+check_target
+
+step 10 "Partitioning $TARGET with a new GPT layout"
+wipefs -a "$TARGET" >/dev/null 2>&1 || true
+parted -s "$TARGET" mklabel gpt
+parted -s -a optimal "$TARGET" \
+  mkpart BIOSBOOT 1MiB 2MiB \
+  set 1 bios_grub on \
+  mkpart ESP fat32 2MiB 514MiB \
+  set 2 esp on \
+  mkpart root ext4 514MiB 100%
+partprobe "$TARGET" 2>/dev/null || true
+udevadm settle 2>/dev/null || true
+
+P1="$(part_path "$TARGET" 1)"
+P2="$(part_path "$TARGET" 2)"
+P3="$(part_path "$TARGET" 3)"
+for part in "$P1" "$P2" "$P3"; do
+  i=0
+  while [ ! -b "$part" ] && [ "$i" -lt 30 ]; do
+    sleep 0.5
+    i=$((i + 1))
+  done
+  [ -b "$part" ] || fail "Partition device $part did not appear after partitioning."
+done
+echo "Partitions: BIOS boot=$P1, ESP=$P2, root=$P3"
+
+step 18 "Formatting the EFI System Partition and ext4 root filesystem"
+mkfs.fat -F 32 -n UNIFIEDESP "$P2"
+mkfs.ext4 -F -q -L UNIFIEDROOT -m 1 "$P3"
+
+step 25 "Mounting target filesystems"
+mkdir -p "$MNT"
+if mountpoint -q "$MNT" 2>/dev/null; then
+  fail "$MNT is already a mountpoint; refusing to continue."
+fi
+mount "$P3" "$MNT"
+ROOT_MOUNTED=1
+mkdir -p "$MNT/boot/efi"
+mount "$P2" "$MNT/boot/efi"
+ESP_MOUNTED=1
+
+step 30 "Copying the UNIFIED OS live filesystem to $TARGET (this can take several minutes)"
+set +e
+rsync -aHAXx --numeric-ids --stats \
+  --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* --exclude=/run/* --exclude=/tmp/* \
+  --exclude=/mnt/* --exclude=/media/* --exclude=/lost+found \
+  --exclude=/var/log/* --exclude=/var/tmp/* \
+  --exclude=/var/cache/apt/archives/*.deb \
+  --exclude=/lib/live/mount/* --exclude=/home/user --exclude=/root/.bash_history \
+  / "$MNT/"
+rsync_rc=$?
+set -e
+if [ "$rsync_rc" -ne 0 ] && [ "$rsync_rc" -ne 24 ]; then
+  fail "Copying the live filesystem failed (rsync exit $rsync_rc)."
+fi
+if [ "$rsync_rc" -eq 24 ]; then
+  echo "Note: rsync reported vanished source files (exit 24); the copy completed."
+fi
+
+step 58 "Preparing the installed system (accounts, locale, hostname, fstab)"
+mkdir -p "$MNT/dev" "$MNT/dev/pts" "$MNT/proc" "$MNT/sys" "$MNT/run"
+BINDS_MOUNTED=1
+mount --bind /dev "$MNT/dev"
+mount --bind /dev/pts "$MNT/dev/pts"
+mount -t proc proc "$MNT/proc"
+mount -t sysfs sysfs "$MNT/sys"
+
+# Remove the live account and its home; the installed system gets a new account.
+in_chroot userdel -f user >/dev/null 2>&1 || true
+rm -rf "$MNT/home/user"
+
+# Host name and hosts file.
+printf '%s\n' "$HOSTNAME_ARG" > "$MNT/etc/hostname"
+chmod 0644 "$MNT/etc/hostname"
+cat > "$MNT/etc/hosts" <<EOF
+127.0.0.1	localhost
+127.0.1.1	$HOSTNAME_ARG
+::1		ip6-localhost ip6-loopback
+ff02::1		ip6-allnodes
+ff02::2		ip6-allrouters
+EOF
+chmod 0644 "$MNT/etc/hosts"
+
+# Filesystem table for the installed system.
+ROOT_UUID="$(blkid -s UUID -o value "$P3")"
+ESP_UUID="$(blkid -s UUID -o value "$P2")"
+[ -n "$ROOT_UUID" ] || fail "Could not determine the root filesystem UUID."
+[ -n "$ESP_UUID" ] || fail "Could not determine the EFI System Partition UUID."
+cat > "$MNT/etc/fstab" <<EOF
+# UNIFIED OS installed system — generated by horizon-install-engine
+UUID=$ROOT_UUID  /          ext4  errors=remount-ro  0 1
+UUID=$ESP_UUID   /boot/efi  vfat  umask=0077         0 1
+EOF
+chmod 0644 "$MNT/etc/fstab"
+
+# Locale.
+printf 'LANG=%s\n' "$LOCALE" > "$MNT/etc/default/locale"
+chmod 0644 "$MNT/etc/default/locale"
+in_chroot locale-gen "$LOCALE"
+in_chroot update-locale LANG="$LOCALE"
+
+# Timezone.
+[ -e "$MNT/usr/share/zoneinfo/$TIMEZONE" ] || fail "Timezone $TIMEZONE is missing from the installed system."
+ln -snf "/usr/share/zoneinfo/$TIMEZONE" "$MNT/etc/localtime"
+printf '%s\n' "$TIMEZONE" > "$MNT/etc/timezone"
+chmod 0644 "$MNT/etc/timezone"
+
+# Keyboard.
+cat > "$MNT/etc/default/keyboard" <<EOF
+XKBLAYOUT="$KEYBOARD"
+XKBMODEL="pc105"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"
+EOF
+chmod 0644 "$MNT/etc/default/keyboard"
+
+# Fresh machine-id (never copy the live image's identity to installed systems).
+rm -f "$MNT/etc/machine-id" "$MNT/var/lib/dbus/machine-id"
+mkdir -p "$MNT/var/lib/dbus"
+in_chroot systemd-machine-id-setup >/dev/null
+ln -snf /etc/machine-id "$MNT/var/lib/dbus/machine-id"
+[ -s "$MNT/etc/machine-id" ] || fail "Could not generate a new machine-id for the installed system."
+
+# Kernel command line: keep the serial console available for diagnostics/tests.
+if [ -f "$MNT/etc/default/grub" ]; then
+  if grep -q '^GRUB_CMDLINE_LINUX=' "$MNT/etc/default/grub"; then
+    sed -i 's|^GRUB_CMDLINE_LINUX=.*|GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200n8"|' "$MNT/etc/default/grub"
+  else
+    printf 'GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200n8"\n' >> "$MNT/etc/default/grub"
+  fi
+  sed -i 's|^GRUB_TIMEOUT=.*|GRUB_TIMEOUT=3|' "$MNT/etc/default/grub" || true
+else
+  printf 'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200n8"\n' > "$MNT/etc/default/grub"
+fi
+
+step 68 "Removing live-only packages and configuration from the installed system"
+if ! in_chroot apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+    purge -y live-boot live-boot-initramfs-tools live-config live-config-systemd; then
+  fail "Could not purge live-only packages from the installed system."
+fi
+in_chroot apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+  autoremove -y --purge || true
+for pkg in live-boot live-config live-config-systemd live-boot-initramfs-tools; do
+  pkg_status="$(in_chroot dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)"
+  case "$pkg_status" in
+    *"install ok installed"*) fail "Live-only package $pkg is still installed after purge." ;;
+  esac
+done
+
+# Remove live-only configuration and the unattended-test trigger from the target.
+rm -rf "$MNT/etc/live" "$MNT/var/lib/live" "$MNT/lib/live" "$MNT/home/user"
+rm -f "$MNT/etc/systemd/system/multi-user.target.wants/unified-autoinstall.service" \
+      "$MNT/etc/systemd/system/unified-autoinstall.service" \
+      "$MNT/usr/libexec/unified-autoinstall.sh"
+find "$MNT/etc/systemd/system" -maxdepth 3 -name 'live-config*' -delete 2>/dev/null || true
+
+# New human account with standard desktop groups.
+if ! in_chroot getent group sudo >/dev/null 2>&1; then
+  in_chroot groupadd --system sudo
+fi
+GROUP_LIST=""
+for grp in sudo audio video render input plugdev netdev bluetooth cdrom dip floppy scanner powerdev; do
+  if in_chroot getent group "$grp" >/dev/null 2>&1; then
+    GROUP_LIST="${GROUP_LIST:+$GROUP_LIST,}$grp"
+  fi
+done
+[ -n "$GROUP_LIST" ] || fail "No standard user groups were found in the installed system."
+in_chroot useradd -m -s /bin/bash -c "$FULLNAME" -G "$GROUP_LIST" "$USERNAME"
+printf '%s:%s\n' "$USERNAME" "$PASSWORD" | in_chroot chpasswd
+unset PASSWORD
+in_chroot passwd -l root >/dev/null 2>&1 || true
+in_chroot install -d -o "$USERNAME" -g "$USERNAME" -m 0755 \
+  "/home/$USERNAME/Desktop" "/home/$USERNAME/Documents" "/home/$USERNAME/Downloads" \
+  "/home/$USERNAME/Pictures" "/home/$USERNAME/Music" "/home/$USERNAME/Videos"
+echo "Created user $USERNAME with groups: $GROUP_LIST"
+
+# Make sure the installed system boots to the graphical sign-in screen.
+mkdir -p "$MNT/etc/systemd/system/graphical.target.wants" \
+         "$MNT/etc/systemd/system/multi-user.target.wants" \
+         "$MNT/etc/systemd/system/getty.target.wants"
+if [ -f "$MNT/usr/lib/systemd/system/greetd.service" ]; then
+  GREETD_UNIT="/usr/lib/systemd/system/greetd.service"
+elif [ -f "$MNT/lib/systemd/system/greetd.service" ]; then
+  GREETD_UNIT="/lib/systemd/system/greetd.service"
+else
+  fail "greetd.service is missing from the installed system."
+fi
+ln -snf "$GREETD_UNIT" "$MNT/etc/systemd/system/graphical.target.wants/greetd.service"
+ln -snf "/usr/lib/systemd/system/serial-getty@.service" "$MNT/etc/systemd/system/getty.target.wants/serial-getty@ttyS0.service"
+ln -snf "/etc/systemd/system/unified-boot-marker.service" "$MNT/etc/systemd/system/multi-user.target.wants/unified-boot-marker.service"
+ln -snf "/etc/systemd/system/unified-desktop-marker.service" "$MNT/etc/systemd/system/graphical.target.wants/unified-desktop-marker.service"
+if [ -f "$MNT/usr/lib/systemd/system/graphical.target" ]; then
+  ln -snf "/usr/lib/systemd/system/graphical.target" "$MNT/etc/systemd/system/default.target"
+fi
+
+step 75 "Installing GRUB bootloader for BIOS and UEFI"
+in_chroot grub-install --target=i386-pc --boot-directory=/boot --recheck --no-floppy "$TARGET"
+in_chroot grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=UNIFIED-OS --removable --no-nvram --recheck
+
+step 85 "Regenerating initramfs and GRUB configuration"
+in_chroot update-initramfs -u -k all
+in_chroot env GRUB_DISABLE_OS_PROBER=true update-grub
+
+[ -s "$MNT/boot/grub/grub.cfg" ] || fail "GRUB configuration /boot/grub/grub.cfg was not generated."
+[ -d "$MNT/boot/grub/i386-pc" ] || fail "GRUB BIOS modules are missing from /boot/grub/i386-pc."
+[ -s "$MNT/boot/efi/EFI/BOOT/BOOTX64.EFI" ] || fail "UEFI fallback bootloader /boot/efi/EFI/BOOT/BOOTX64.EFI was not installed."
+
+# Keep a copy of the installer log in the installed system for recovery/diagnostics.
+if [ -n "$LOG" ] && [ -f "$LOG" ]; then
+  if install -D -m 0644 "$LOG" "$MNT/var/log/horizon-install.log" 2>/dev/null; then
+    echo "Installer log copied to installed system: /var/log/horizon-install.log"
+  else
+    echo "Note: could not copy the installer log into the installed system."
+  fi
+fi
+
+step 93 "Syncing and unmounting target filesystems"
+sync
+umount "$MNT/dev/pts"
+umount "$MNT/dev"
+umount "$MNT/proc"
+umount "$MNT/sys"
+BINDS_MOUNTED=0
+umount "$MNT/boot/efi"
+ESP_MOUNTED=0
+umount "$MNT"
+ROOT_MOUNTED=0
+if mountpoint -q "$MNT" 2>/dev/null; then
+  fail "Target filesystem is still mounted at $MNT."
+fi
+
+trap - ERR
+step 100 "Installation finished"
+echo "Installed UNIFIED OS on $TARGET at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "DONE"
+exit 0

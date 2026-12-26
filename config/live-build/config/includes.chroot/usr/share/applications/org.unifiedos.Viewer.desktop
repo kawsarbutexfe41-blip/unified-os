@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Image Viewer
+Comment=View images
+Exec=/usr/bin/horizon-viewer
+Icon=image-x-generic
+Terminal=false
+Categories=Graphics;Viewer;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Viewer
+X-UNIFIEDOS-Builtin=true

@@ -1,0 +1,19 @@
+#!/bin/sh
+# UNIFIED OS greeter launcher (run by greetd as the unprivileged "greeter" user).
+# Runs the GTK4 sign-in application inside a minimal cage (wlroots) compositor.
+set -eu
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+export XDG_SESSION_TYPE=wayland
+export GDK_BACKEND="wayland,*"
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+    export WLR_RENDERER=pixman
+fi
+
+# -s allows VT switching; the greeter exits after start_session succeeds and
+# greetd then launches /usr/bin/horizon-session as the signed-in user.
+exec /usr/bin/cage -s -- /usr/bin/horizon-greeter

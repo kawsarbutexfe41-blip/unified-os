@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Archive Manager
+Comment=Create and extract archives
+Exec=/usr/bin/horizon-archive
+Icon=package-x-generic
+Terminal=false
+Categories=Utility;Archiving;Compression;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Archive
+X-UNIFIEDOS-Builtin=true

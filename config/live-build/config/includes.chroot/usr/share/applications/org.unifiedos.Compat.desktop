@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Compatibility Center
+Comment=Optional Windows application support, Android readiness check and mobile preview (desktop simulation)
+Exec=/usr/bin/horizon-compat
+Icon=applications-engineering
+Terminal=false
+Categories=System;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Compat
+X-UNIFIEDOS-Builtin=true

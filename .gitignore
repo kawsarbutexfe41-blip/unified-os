@@ -31,12 +31,22 @@ config/live-build/config/rootfs
 **/target/
 **/*.rs.bk
 
+# Compiled first-party binaries staged by scripts/build-desktop.sh (never commit)
+/config/live-build/config/includes.chroot/usr/bin/horizon-*
+!/config/live-build/config/includes.chroot/usr/bin/horizon-session
+!/config/live-build/config/includes.chroot/usr/bin/horizon-greeter-session
+!/config/live-build/config/includes.chroot/usr/bin/horizon-install-engine
+
 # QEMU / VirtualBox test scratch
 /test-scratch/
 /evidence-tmp/
 *.vdi
 *.vmdk
 *.vbox
+
+# Python bytecode
+__pycache__/
+*.pyc
 
 # Editor / OS noise
 .DS_Store

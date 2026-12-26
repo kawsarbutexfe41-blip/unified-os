@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Terminal
+Comment=Run shell commands in a built-in command console
+Exec=/usr/bin/horizon-terminal
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Terminal
+X-UNIFIEDOS-Builtin=true

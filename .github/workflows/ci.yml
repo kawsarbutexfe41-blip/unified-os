@@ -1,0 +1,42 @@
+name: ci-lint
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Least privilege: lint only reads the repository and never runs privileged containers.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    name: Preflight (unprivileged)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # actions/checkout v7.0.1 pinned by full commit SHA
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Repository preflight checks
+        run: bash scripts/ci-preflight.sh
+      - name: Python syntax checks (test helpers)
+        run: |
+          set -euo pipefail
+          if git ls-files '*.py' | grep -q .; then
+            git ls-files '*.py' | xargs -r python3 -m py_compile
+          fi
+      - name: Confirm no ISO or secret material is tracked
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -qiE '\.(iso|img|qcow2)$'; then
+            echo "Generated image tracked in git" >&2
+            exit 1
+          fi

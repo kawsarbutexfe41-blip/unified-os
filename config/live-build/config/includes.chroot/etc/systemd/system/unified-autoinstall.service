@@ -1,0 +1,16 @@
+[Unit]
+Description=UNIFIED OS unattended installer (QEMU disposable-disk tests only)
+Documentation=file:///usr/share/doc/unified-os/README
+ConditionPathExists=/dev/disk/by-label/UNIFIEDAUTO
+After=local-fs.target systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/unified-autoinstall.sh
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=3600
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

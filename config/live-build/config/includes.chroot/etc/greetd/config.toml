@@ -1,0 +1,14 @@
+# greetd configuration for UNIFIED OS.
+# The greeter runs inside a minimal cage (wlroots) compositor as the unprivileged
+# greeter user. On successful PAM authentication, greetd starts horizon-session.
+
+[terminal]
+vt = 1
+switch = true
+
+[general]
+source_profile = true
+
+[default_session]
+command = "/usr/bin/horizon-greeter-session"
+user = "greeter"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install UNIFIED OS
+Comment=Install UNIFIED OS to a disk (live image)
+Exec=/usr/bin/horizon-installer
+Icon=drive-harddisk
+Terminal=false
+Categories=System;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Installer
+X-UNIFIEDOS-Builtin=true

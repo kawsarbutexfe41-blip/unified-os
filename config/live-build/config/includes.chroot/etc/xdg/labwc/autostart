@@ -1,0 +1,34 @@
+#!/bin/sh
+# UNIFIED OS session autostart (executed by labwc inside /usr/bin/horizon-session).
+# Output of first-party processes is left attached to the session journal.
+
+# Let systemd user services and desktop portals see the Wayland environment.
+if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+    dbus-update-activation-environment --systemd \
+        WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR \
+        >/dev/null 2>&1 || true
+fi
+
+# PolicyKit authentication agent (used by pkexec for App Center / installer).
+if [ -x /usr/bin/lxpolkit ]; then
+    /usr/bin/lxpolkit >/dev/null 2>&1 &
+fi
+
+# Desktop notification daemon (queried by the shell via dunstctl).
+if [ -x /usr/bin/dunst ]; then
+    /usr/bin/dunst >/dev/null 2>&1 &
+fi
+
+# The UNIFIED OS desktop shell: panel, dock, launcher, overview, notifications
+# and control center (GTK4 layer-shell).
+/usr/bin/horizon-shell &
+
+# On the live evaluation image, open the installer automatically after sign-in
+# so evaluators can start the installation immediately. The installer can be
+# closed and reopened any time from the dock, Application Center or launcher.
+if [ -e /run/live/medium ] || [ -e /lib/live/mount/medium ]; then
+    (
+        sleep 1
+        /usr/bin/horizon-installer
+    ) >/dev/null 2>&1 &
+fi

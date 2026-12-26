@@ -1,0 +1,15 @@
+[Unit]
+Description=UNIFIED OS desktop readiness marker
+Documentation=file:///usr/share/doc/unified-os/README
+After=greetd.service
+Wants=greetd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/unified-desktop-marker.sh
+Restart=no
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

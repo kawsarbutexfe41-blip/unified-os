@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Diagnostics Center
+Comment=System health, boot and error views with redacted diagnostic bundle export
+Exec=/usr/bin/horizon-diagnostics
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Diagnostics
+X-UNIFIEDOS-Builtin=true

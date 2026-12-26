@@ -1,0 +1,17 @@
+[Unit]
+Description=UNIFIED OS boot verification marker
+Documentation=file:///usr/share/doc/unified-os/README
+After=local-fs.target systemd-user-sessions.service dbus.service
+Before=greetd.service display-manager.service getty@tty1.service serial-getty@ttyS0.service
+ConditionPathExists=!/run/unifiedos/boot-result
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/unified-boot-marker.sh
+StandardOutput=journal
+StandardError=journal
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,89 @@
+#!/bin/bash
+# UNIFIED OS chroot customization hook (runs inside the live-build chroot as root).
+# Creates the unprivileged greeter account, enables the session/boot services,
+# sets script permissions and makes sure the image boots to the graphical greeter.
+set -euo pipefail
+
+# --- unprivileged greeter account --------------------------------------------
+if ! getent passwd greeter >/dev/null 2>&1; then
+    useradd --system --no-create-home --home-dir /var/lib/greetd \
+        --shell /usr/sbin/nologin --comment "UNIFIED OS greeter" greeter
+fi
+for grp in video render audio input; do
+    if getent group "$grp" >/dev/null 2>&1; then
+        usermod -aG "$grp" greeter
+    fi
+done
+install -d -o greeter -g greeter -m 0750 /var/lib/greetd
+
+# The greeter must never hold a usable password.
+passwd -l greeter >/dev/null 2>&1 || true
+
+# --- permissions of first-party scripts (belt and braces for checkout modes) --
+for f in /usr/bin/horizon-session /usr/bin/horizon-greeter-session \
+         /usr/bin/horizon-install-engine \
+         /usr/libexec/unified-boot-marker.sh /usr/libexec/unified-desktop-marker.sh \
+         /usr/libexec/unified-autoinstall.sh /usr/libexec/unified-perf-probe.sh \
+         /etc/xdg/labwc/autostart; do
+    if [ -e "$f" ]; then
+        chmod 0755 "$f"
+    fi
+done
+
+# --- systemd services ---------------------------------------------------------
+mkdir -p /etc/systemd/system/multi-user.target.wants \
+         /etc/systemd/system/graphical.target.wants \
+         /etc/systemd/system/getty.target.wants
+
+enable_unit() {
+    local unit="$1" wants_dir="$2" unit_path=""
+    for base in /etc/systemd/system /usr/lib/systemd/system /lib/systemd/system; do
+        if [ -f "$base/$unit" ]; then
+            unit_path="$base/$unit"
+            break
+        fi
+    done
+    if [ -z "$unit_path" ]; then
+        echo "unified hook: WARNING unit $unit not found, skipping enable" >&2
+        return 0
+    fi
+    ln -snf "$unit_path" "$wants_dir/$unit"
+}
+
+enable_unit greetd.service /etc/systemd/system/graphical.target.wants
+enable_unit unified-boot-marker.service /etc/systemd/system/multi-user.target.wants
+enable_unit unified-desktop-marker.service /etc/systemd/system/graphical.target.wants
+enable_unit unified-autoinstall.service /etc/systemd/system/multi-user.target.wants
+enable_unit serial-getty@ttyS0.service /etc/systemd/system/getty.target.wants
+
+# Boot to the graphical sign-in screen (greetd).
+ln -snf /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
+
+# --- live user groups ---------------------------------------------------------
+# live-config creates the live user "user" at boot with password "live" and the
+# groups from /etc/live/config.conf.d/10-unified.conf (the file is shipped via
+# includes.chroot). Nothing to do here for the live user.
+
+# --- language / locale defaults ----------------------------------------------
+if [ -f /etc/locale.gen ]; then
+    sed -i 's/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+fi
+
+# --- sanity checks (fail the build early if something is missing) -------------
+for need in /usr/bin/labwc /usr/bin/cage /usr/bin/cage /etc/greetd/config.toml \
+            /etc/xdg/labwc/rc.xml /etc/xdg/labwc/autostart \
+            /etc/systemd/system/unified-boot-marker.service \
+            /etc/systemd/system/unified-desktop-marker.service \
+            /etc/systemd/system/unified-autoinstall.service \
+            /usr/libexec/unified-boot-marker.sh \
+            /usr/libexec/unified-desktop-marker.sh \
+            /usr/libexec/unified-autoinstall.sh /usr/libexec/unified-perf-probe.sh \
+            /usr/bin/horizon-session /usr/bin/horizon-greeter-session \
+            /usr/bin/horizon-install-engine; do
+    if [ ! -e "$need" ]; then
+        echo "unified hook: ERROR required file missing: $need" >&2
+        exit 1
+    fi
+done
+
+echo "unified hook: greeter account, services, permissions and sanity checks OK"

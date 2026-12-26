@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Application Center
+Comment=Install, remove and update applications from signed Debian repositories
+Exec=/usr/bin/horizon-appcenter
+Icon=system-software-install
+Terminal=false
+Categories=System;PackageManager;
+StartupNotify=true
+StartupWMClass=org.unifiedos.AppCenter
+X-UNIFIEDOS-Builtin=true

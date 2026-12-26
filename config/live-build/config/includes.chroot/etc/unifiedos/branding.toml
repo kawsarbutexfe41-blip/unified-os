@@ -1,0 +1,15 @@
+schema_version = 1
+
+[product]
+name = "UNIFIED OS"
+edition = "Desktop Evaluation"
+version = "1.0"
+codename = "trixie"
+tagline = "One consistent operating system"
+vendor = "UNIFIED OS Project"
+provisional_name = true
+
+[policy]
+license = "GPL-3.0-or-later"
+firmware_profile = "free-only"
+live_username = "user"

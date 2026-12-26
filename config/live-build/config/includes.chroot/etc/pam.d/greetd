@@ -1,0 +1,7 @@
+# PAM service for greetd (PAM handles authentication; the greeter never sees /etc/shadow)
+auth       requisite    pam_nologin.so
+auth       include      common-auth
+account    include      common-account
+password   include      common-password
+session    required     pam_loginuid.so
+session    include      common-session

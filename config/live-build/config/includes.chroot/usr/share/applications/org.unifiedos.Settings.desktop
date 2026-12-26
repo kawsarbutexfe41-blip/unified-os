@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Settings
+Comment=Appearance, performance mode, clock, desktop and account settings
+Exec=/usr/bin/horizon-settings
+Icon=emblem-system
+Terminal=false
+Categories=Settings;
+StartupNotify=true
+StartupWMClass=org.unifiedos.Settings
+X-UNIFIEDOS-Builtin=true

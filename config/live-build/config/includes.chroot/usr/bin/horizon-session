@@ -1,0 +1,29 @@
+#!/bin/sh
+# UNIFIED OS graphical session launcher.
+# Started by greetd as the authenticated user after the greeter exits.
+# Logical session name: "unified-os" (Wayland + labwc compositor).
+set -eu
+
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+    export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+fi
+export XDG_SESSION_TYPE=wayland
+export XDG_SESSION_DESKTOP=unified-os
+export XDG_CURRENT_DESKTOP=UNIFIED-OS
+# Ask GTK/Electron/Mozilla apps to use Wayland when available.
+export GDK_BACKEND="wayland,x11,*"
+export MOZ_ENABLE_WAYLAND=1
+
+# Software-rendering fallback: on machines/VMs without a DRM render node
+# (for example QEMU std VGA or VirtualBox without 3D acceleration) wlroots must
+# use its software (pixman) renderer; GLES2 needs a render node.
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+if ! ls /dev/dri/renderD* >/dev/null 2>&1; then
+    export WLR_RENDERER=pixman
+fi
+# Never require hardware GL for the compositor or GTK.
+export LIBGL_ALWAYS_SOFTWARE="${LIBGL_ALWAYS_SOFTWARE:-1}"
+
+# labwc reads /etc/xdg/labwc/rc.xml and starts /etc/xdg/labwc/autostart
+# (lxpolkit, dunst, horizon-shell, and the installer on the live image).
+exec /usr/bin/labwc

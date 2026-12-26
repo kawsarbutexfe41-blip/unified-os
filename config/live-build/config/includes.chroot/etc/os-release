@@ -1,0 +1,11 @@
+PRETTY_NAME="UNIFIED OS 1.0 (Desktop Evaluation)"
+NAME="UNIFIED OS"
+VERSION_ID="1.0"
+VERSION="1.0 (Desktop Evaluation)"
+VERSION_CODENAME=trixie
+ID=unified-os
+ID_LIKE=debian
+HOME_URL="https://github.com/"
+SUPPORT_URL="https://github.com/"
+BUG_REPORT_URL="https://github.com/"
+DEBIAN_CODENAME=trixie
