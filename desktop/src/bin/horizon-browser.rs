@@ -162,9 +162,9 @@ fn main() {
             go.connect_clicked(move |_| submit_address(&entry, &message));
         }
         {
-            let entry = entry.clone();
-            let message = message.clone();
-            entry.connect_activate(move |_| submit_address(&entry, &message));
+            let entry_c = entry.clone();
+            let message_c = message.clone();
+            entry.connect_activate(move |_| submit_address(&entry_c, &message_c));
         }
 
         let (bar, _status) = ui::statusbar("Rendering engine: Firefox ESR (Wayland). This window is the UNIFIED OS start page and launcher.");

@@ -132,7 +132,7 @@ fn start_operation(
     let progress = ui.progress.clone();
     let log = ui.log.clone();
     let op_label = label.to_string();
-    let on_done = RefCell::new(Some(Box::new(on_done) as Box<dyn FnOnce(bool)>));
+    let on_done = RefCell::new(Some(std::boxed::Box::new(on_done) as std::boxed::Box<dyn FnOnce(bool)>));
 
     gtk4::glib::timeout_add_local(Duration::from_millis(300), move || {
         let text = std::fs::read_to_string(&log_path).unwrap_or_default();
@@ -720,7 +720,7 @@ fn main() {
                 }
                 let dialog = gtk4::MessageDialog::new(
                     Some(&window),
-                    gtk4::DialogFlags::MODAL | gtk4::DialogFlags::DESTRUCTIVE,
+                    gtk4::DialogFlags::MODAL,
                     gtk4::MessageType::Warning,
                     gtk4::ButtonsType::YesNo,
                     &format!("Remove the package '{pkg}' and any packages that depend on it?\n\nSystem packages needed by the desktop may be removed too. Removing the boot loader or kernel packages can make the installed system unbootable."),
