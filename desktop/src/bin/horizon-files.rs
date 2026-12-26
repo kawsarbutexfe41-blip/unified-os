@@ -156,7 +156,8 @@ fn navigate_to(
     {
         let mut st = state.borrow_mut();
         if push_history && st.cwd != target {
-            st.back.push(st.cwd.clone());
+            let previous = st.cwd.clone();
+            st.back.push(previous);
             st.forward.clear();
         }
         st.cwd = target;
@@ -170,10 +171,8 @@ fn open_entry(path: &Path, state: &Rc<RefCell<State>>, list: &ListBox, path_entr
         return;
     }
     let uri = gtk4::gio::File::for_path(path).uri();
-    match gtk4::show_uri(None::<&gtk4::Window>, &uri, 0) {
-        Ok(_) => status.set_text(&format!("Opened {}", path.display())),
-        Err(e) => status.set_text(&format!("No application could open {}: {e}", path.display())),
-    }
+    gtk4::show_uri(None::<&gtk4::Window>, &uri, 0);
+    status.set_text(&format!("Opened {}", path.display()));
 }
 
 fn main() {
@@ -460,7 +459,7 @@ fn main() {
                 };
                 let dialog = gtk4::MessageDialog::new(
                     Some(&window),
-                    gtk4::DialogFlags::MODAL | gtk4::DialogFlags::DESTRUCTIVE,
+                    gtk4::DialogFlags::MODAL,
                     gtk4::MessageType::Question,
                     gtk4::ButtonsType::YesNo,
                     &format!("Move '{}' to the Trash?\n\n{}", path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), path.display()),
