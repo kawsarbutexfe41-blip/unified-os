@@ -13,16 +13,34 @@ SNAPSHOT_SECURITY="${SNAPSHOT_SECURITY:-$SNAPSHOT_DEBIAN}"
 CONTAINER_IMAGE="${CONTAINER_IMAGE:-debian:trixie@sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c}"
 export CONTAINER_IMAGE
 
-configure_apt_snapshot() {
-  echo "[ci] configuring controlled APT snapshot $SNAPSHOT_DEBIAN"
+reset_apt_sources() {
   mkdir -p /etc/apt/sources.list.d
   rm -f /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list
+}
+
+bootstrap_ca_certificates() {
+  if [ -s /etc/ssl/certs/ca-certificates.crt ]; then
+    return 0
+  fi
+  echo "[ci] ca-certificates missing; bootstrapping from pinned snapshot over HTTP (APT verifies signed metadata)"
+  reset_apt_sources
   cat > /etc/apt/sources.list <<EOF
-deb https://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/ trixie main contrib
-deb https://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/ trixie-updates main contrib
-deb https://snapshot.debian.org/archive/debian-security/${SNAPSHOT_SECURITY}/ trixie-security main contrib
+deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/ trixie main
 EOF
-  apt-get update
+  apt-get update || return 1
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates || return 1
+  [ -s /etc/ssl/certs/ca-certificates.crt ] || return 1
+}
+
+configure_apt_snapshot() {
+  echo "[ci] configuring controlled APT snapshot $SNAPSHOT_DEBIAN"
+  reset_apt_sources
+  cat > /etc/apt/sources.list <<EOF
+deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/ trixie main contrib
+deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian/${SNAPSHOT_DEBIAN}/ trixie-updates main contrib
+deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://snapshot.debian.org/archive/debian-security/${SNAPSHOT_SECURITY}/ trixie-security main contrib
+EOF
+  apt-get update || return 1
 }
 
 install_build_deps() {
@@ -36,7 +54,7 @@ install_build_deps() {
     build-essential pkg-config rustc cargo \
     libgtk-4-dev libgtk4-layer-shell-dev \
     librust-gtk4-dev librust-gtk4-layer-shell-dev librust-glib-dev librust-gio-dev librust-gdk4-dev \
-    librust-serde-dev librust-serde-json-dev librust-libc-dev
+    librust-serde-dev librust-serde-json-dev librust-libc-dev || return 1
   {
     echo "container_image=$CONTAINER_IMAGE"
     echo "debian_snapshot=$SNAPSHOT_DEBIAN"
@@ -50,7 +68,14 @@ install_build_deps() {
   } > artifacts/toolchain-versions.txt
 }
 
-configure_apt_snapshot 2>&1 | tee artifacts/logs/apt-setup.log
+if ! bootstrap_ca_certificates 2>&1 | tee artifacts/logs/apt-bootstrap.log; then
+  echo "BUILD=FAILED reason=ca-certificates-bootstrap" > artifacts/ci-status.env
+  exit 1
+fi
+if ! configure_apt_snapshot 2>&1 | tee artifacts/logs/apt-setup.log; then
+  echo "BUILD=FAILED reason=apt-update" > artifacts/ci-status.env
+  exit 1
+fi
 if ! install_build_deps >> artifacts/logs/apt-setup.log 2>&1; then
   echo "BUILD=FAILED reason=apt-install" > artifacts/ci-status.env
   exit 1
