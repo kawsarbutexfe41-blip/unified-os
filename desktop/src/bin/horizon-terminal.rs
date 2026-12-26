@@ -155,7 +155,7 @@ fn main() {
         root.append(&scrolled_text(&output));
         root.append(&input_row);
         window.set_child(Some(&root));
-        window.set_focus(Some(&prompt));
+        gtk4::prelude::GtkWindowExt::set_focus(&window, Some(&prompt));
         window.present();
     });
 

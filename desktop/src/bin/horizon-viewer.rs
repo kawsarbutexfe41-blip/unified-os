@@ -1,7 +1,8 @@
 //! Image Viewer — opens PNG/JPEG/WebP/SVG images with fit-to-window or 1:1 view.
 
 use gtk4::prelude::*;
-use gtk4::{Application, Box, Orientation, Picture};
+use gtk4::gdk::prelude::PaintableExt;
+use gtk4::{Application, Box, FileChooserAction, FileChooserNative, Orientation, Picture, ResponseType};
 use horizon_desktop::theme;
 use horizon_desktop::ui;
 use std::cell::RefCell;
@@ -47,19 +48,24 @@ fn main() {
             let status = status.clone();
             let info = info.clone();
             move |_| {
-                let dialog = gtk4::FileDialog::builder().title("Open Image").build();
-                let window_c = window.clone();
+                let dialog = FileChooserNative::new(
+                    Some("Open Image"),
+                    Some(&window),
+                    FileChooserAction::Open,
+                    Some("Open"),
+                    Some("Cancel"),
+                );
                 let picture_c = picture.clone();
                 let current_c = current.clone();
                 let fit_c = fit.clone();
                 let status_c = status.clone();
                 let info_c = info.clone();
-                dialog.open(Some(&window), None::<&gtk4::gio::Cancellable>, move |res| {
-                    if let Ok(file) = res {
-                        let path = file.path();
-                        if let Some(path) = path {
+                dialog.connect_response(move |d, resp| {
+                    if resp == ResponseType::Accept {
+                        if let Some(path) = d.file().and_then(|f| f.path()) {
                             if !path.is_file() {
                                 status_c.set_text(&format!("Not a regular file: {}", path.display()));
+                                d.destroy();
                                 return;
                             }
                             let gfile = gtk4::gio::File::for_path(&path);
@@ -68,8 +74,10 @@ fn main() {
                             picture_c.set_can_shrink(is_fit);
                             picture_c.set_hexpand(is_fit);
                             picture_c.set_vexpand(is_fit);
-                            let w = picture_c.intrinsic_width();
-                            let h = picture_c.intrinsic_height();
+                            let (w, h) = picture_c
+                                .paintable()
+                                .map(|p| (p.intrinsic_width(), p.intrinsic_height()))
+                                .unwrap_or((-1, -1));
                             info_c.set_text(&format!(
                                 "{} — {} × {} px",
                                 path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
@@ -80,8 +88,9 @@ fn main() {
                             *current_c.borrow_mut() = Some(path);
                         }
                     }
-                    let _ = &window_c;
+                    d.destroy();
                 });
+                dialog.show();
             }
         });
 
@@ -131,11 +140,15 @@ fn main() {
             if p.is_file() {
                 let gfile = gtk4::gio::File::for_path(&p);
                 picture.set_file(Some(&gfile));
+                let (w, h) = picture
+                    .paintable()
+                    .map(|pp| (pp.intrinsic_width(), pp.intrinsic_height()))
+                    .unwrap_or((-1, -1));
                 info.set_text(&format!(
                     "{} — {} × {} px",
                     p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
-                    picture.intrinsic_width(),
-                    picture.intrinsic_height()
+                    w,
+                    h
                 ));
                 status.set_text(&format!("Opened {}", p.display()));
                 *current.borrow_mut() = Some(p);

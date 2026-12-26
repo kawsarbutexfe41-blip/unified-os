@@ -1,7 +1,7 @@
 //! Text Editor — plain-text and source editing with open/save.
 
 use gtk4::prelude::*;
-use gtk4::{Application, Box, Orientation, TextView};
+use gtk4::{Application, Box, FileChooserAction, FileChooserNative, Orientation, ResponseType, TextView};
 use horizon_desktop::theme;
 use horizon_desktop::ui;
 use std::cell::RefCell;
@@ -60,15 +60,20 @@ fn main() {
             let update_title = update_title.clone();
             let status = status.clone();
             move |_| {
-                let dialog = gtk4::FileDialog::builder().title("Open File").build();
-                let window_c = window.clone();
+                let dialog = FileChooserNative::new(
+                    Some("Open File"),
+                    Some(&window),
+                    FileChooserAction::Open,
+                    Some("Open"),
+                    Some("Cancel"),
+                );
                 let buffer_c = buffer.clone();
                 let path_state_c = path_state.clone();
                 let update_title_c = update_title.clone();
                 let status_c = status.clone();
-                dialog.open(Some(&window), None::<&gtk4::gio::Cancellable>, move |res| {
-                    if let Ok(file) = res {
-                        if let Some(path) = file.path() {
+                dialog.connect_response(move |d, resp| {
+                    if resp == ResponseType::Accept {
+                        if let Some(path) = d.file().and_then(|f| f.path()) {
                             match std::fs::read_to_string(&path) {
                                 Ok(text) => {
                                     buffer_c.set_text(&text);
@@ -80,8 +85,9 @@ fn main() {
                             }
                         }
                     }
-                    let _ = &window_c;
+                    d.destroy();
                 });
+                dialog.show();
                 let _ = &status;
             }
         });
@@ -102,14 +108,21 @@ fn main() {
                         Err(e) => status.set_text(&format!("Save failed: {e}")),
                     }
                 } else {
-                    let dialog = gtk4::FileDialog::builder().title("Save File").initial_name("untitled.txt").build();
+                    let dialog = FileChooserNative::new(
+                        Some("Save File"),
+                        Some(&window),
+                        FileChooserAction::Save,
+                        Some("Save"),
+                        Some("Cancel"),
+                    );
+                    dialog.set_current_name("untitled.txt");
                     let buffer_c = buffer.clone();
                     let path_state_c = path_state.clone();
                     let status_c = status.clone();
                     let update_title_c = update_title.clone();
-                    dialog.save(Some(&window), None::<&gtk4::gio::Cancellable>, move |res| {
-                        if let Ok(file) = res {
-                            if let Some(path) = file.path() {
+                    dialog.connect_response(move |d, resp| {
+                        if resp == ResponseType::Accept {
+                            if let Some(path) = d.file().and_then(|f| f.path()) {
                                 let text = buffer_c.text(&buffer_c.start_iter(), &buffer_c.end_iter(), false).to_string();
                                 match std::fs::write(&path, text.as_bytes()) {
                                     Ok(_) => {
@@ -121,7 +134,9 @@ fn main() {
                                 }
                             }
                         }
+                        d.destroy();
                     });
+                    dialog.show();
                 }
             }
         });
@@ -134,14 +149,21 @@ fn main() {
             let status = status.clone();
             let update_title = update_title.clone();
             move |_| {
-                let dialog = gtk4::FileDialog::builder().title("Save File As").initial_name("untitled.txt").build();
+                let dialog = FileChooserNative::new(
+                    Some("Save File As"),
+                    Some(&window),
+                    FileChooserAction::Save,
+                    Some("Save"),
+                    Some("Cancel"),
+                );
+                dialog.set_current_name("untitled.txt");
                 let buffer_c = buffer.clone();
                 let path_state_c = path_state.clone();
                 let status_c = status.clone();
                 let update_title_c = update_title.clone();
-                dialog.save(Some(&window), None::<&gtk4::gio::Cancellable>, move |res| {
-                    if let Ok(file) = res {
-                        if let Some(path) = file.path() {
+                dialog.connect_response(move |d, resp| {
+                    if resp == ResponseType::Accept {
+                        if let Some(path) = d.file().and_then(|f| f.path()) {
                             let text = buffer_c.text(&buffer_c.start_iter(), &buffer_c.end_iter(), false).to_string();
                             match std::fs::write(&path, text.as_bytes()) {
                                 Ok(_) => {
@@ -153,7 +175,9 @@ fn main() {
                             }
                         }
                     }
+                    d.destroy();
                 });
+                dialog.show();
             }
         });
 
