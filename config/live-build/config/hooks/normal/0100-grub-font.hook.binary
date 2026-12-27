@@ -10,22 +10,40 @@ CHROOT="$LB_ROOT/chroot"
 BINARY="$LB_ROOT/binary"
 
 # --- GRUB unicode font (UEFI) ------------------------------------------------
-if [ -f "$CHROOT/usr/share/grub/unicode.pf2" ]; then
+# live-build ships unicode.pf2 at /boot/grub/unicode.pf2 (top level) but GRUB's
+# config references /boot/grub/fonts/unicode.pf2. Copy to the fonts/ path.
+FONT_SRC=""
+for cand in \
+    "$BINARY/boot/grub/unicode.pf2" \
+    "$CHROOT/usr/share/grub/unicode.pf2" \
+    "$CHROOT/usr/share/grub/fonts/unicode.pf2"; do
+    if [ -f "$cand" ]; then FONT_SRC="$cand"; break; fi
+done
+if [ -z "$FONT_SRC" ]; then
+    FONT_SRC=$(find "$CHROOT" -type f -name 'unicode.pf2' 2>/dev/null | head -n 1 || true)
+fi
+if [ -n "$FONT_SRC" ] && [ -f "$FONT_SRC" ]; then
     mkdir -p "$BINARY/boot/grub/fonts"
-    cp -f "$CHROOT/usr/share/grub/unicode.pf2" "$BINARY/boot/grub/fonts/unicode.pf2"
-    echo "unified binary hook: copied unicode.pf2"
-elif [ -f "$CHROOT/usr/share/grub/fonts/unicode.pf2" ]; then
-    mkdir -p "$BINARY/boot/grub/fonts"
-    cp -f "$CHROOT/usr/share/grub/fonts/unicode.pf2" "$BINARY/boot/grub/fonts/unicode.pf2"
-    echo "unified binary hook: copied unicode.pf2 (fonts/)"
+    cp -f "$FONT_SRC" "$BINARY/boot/grub/fonts/unicode.pf2"
+    [ -f "$BINARY/boot/grub/unicode.pf2" ] || cp -f "$FONT_SRC" "$BINARY/boot/grub/unicode.pf2"
+    echo "unified binary hook: copied unicode.pf2 from $FONT_SRC"
 else
-    echo "unified binary hook: WARNING unicode.pf2 not found in chroot" >&2
+    echo "unified binary hook: WARNING unicode.pf2 not found" >&2
 fi
 
 # --- ISOLINUX serial console (BIOS) -----------------------------------------
-ISOLINUX_CFG="$BINARY/isolinux/isolinux.cfg"
-if [ -f "$ISOLINUX_CFG" ]; then
-    if ! grep -qE '^[[:space:]]*SERIAL' "$ISOLINUX_CFG"; then
+ISOLINUX_CFG=""
+for cand in "$BINARY/isolinux/isolinux.cfg" "$BINARY/isolinux.cfg"; do
+    if [ -f "$cand" ]; then ISOLINUX_CFG="$cand"; break; fi
+done
+if [ -z "$ISOLINUX_CFG" ]; then
+    ISOLINUX_CFG=$(find "$BINARY" -type f -name 'isolinux.cfg' 2>/dev/null | head -n 1 || true)
+fi
+if [ -n "$ISOLINUX_CFG" ] && [ -f "$ISOLINUX_CFG" ]; then
+    echo "unified binary hook: isolinux.cfg=$ISOLINUX_CFG"
+    if grep -qiE '^[[:space:]]*SERIAL[[:space:]]' "$ISOLINUX_CFG"; then
+        echo "unified binary hook: SERIAL already present"
+    else
         tmp="$ISOLINUX_CFG.tmp"
         {
             printf 'SERIAL 0 115200\nCONSOLE 1\n'
@@ -34,4 +52,7 @@ if [ -f "$ISOLINUX_CFG" ]; then
         mv -f "$tmp" "$ISOLINUX_CFG"
         echo "unified binary hook: added SERIAL/CONSOLE to isolinux.cfg"
     fi
+else
+    echo "unified binary hook: WARNING isolinux.cfg not found" >&2
+    find "$BINARY" -type f -name '*.cfg' -path '*isolinux*' 2>/dev/null | head
 fi
