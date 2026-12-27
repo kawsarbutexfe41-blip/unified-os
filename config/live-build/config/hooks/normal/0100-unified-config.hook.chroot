@@ -59,6 +59,10 @@ enable_unit serial-getty@ttyS0.service /etc/systemd/system/getty.target.wants
 # Boot to the graphical sign-in screen (greetd).
 ln -snf /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
 
+# greetd owns tty1 (graphical greeter); disable the text getty there so it
+# cannot race with greetd and print "Authentication failure" on autologin.
+rm -f /etc/systemd/system/getty.target.wants/getty@tty1.service
+
 # --- live user groups ---------------------------------------------------------
 # live-config creates the live user "user" at boot with password "live" and the
 # groups from /etc/live/config.conf.d/10-unified.conf (the file is shipped via

@@ -6,6 +6,7 @@
 live-boot
 live-config
 live-config-systemd
+user-setup
 initramfs-tools
 linux-image-amd64
 systemd

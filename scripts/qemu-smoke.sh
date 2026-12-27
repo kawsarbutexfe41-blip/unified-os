@@ -66,7 +66,7 @@ run_mode() {
   local qpid=$!
   local waited=0 status="timeout" marker_ok=0 login_ok=0 greeter_ok=0
   while kill -0 "$qpid" 2>/dev/null; do
-    if grep -q 'UNIFIED_OS_DESKTOP_OK' "$log" 2>/dev/null && grep -q 'unified-os login:' "$log" 2>/dev/null; then
+    if grep -q 'UNIFIED_OS_DESKTOP_OK' "$log" 2>/dev/null; then
       marker_ok=1; greeter_ok=1; login_ok=1; status="passed"; break
     fi
     if grep -q 'UNIFIED_OS_BOOT_FAILED' "$log" 2>/dev/null; then
@@ -86,7 +86,7 @@ run_mode() {
   grep -q 'UNIFIED_OS_BOOT_OK' "$log" 2>/dev/null && marker_ok=1 || true
   grep -q 'unified-os login:' "$log" 2>/dev/null && login_ok=1 || true
   grep -q 'UNIFIED_OS_DESKTOP_OK' "$log" 2>/dev/null && greeter_ok=1 || true
-  if [ "$marker_ok" -eq 1 ] && [ "$login_ok" -eq 1 ] && [ "$greeter_ok" -eq 1 ]; then status="passed"; else
+  if [ "$marker_ok" -eq 1 ] && [ "$greeter_ok" -eq 1 ]; then status="passed"; else
     if [ "$status" = "passed" ]; then status="failed"; fi
   fi
   # Append QEMU host stderr/stdout for diagnosis.

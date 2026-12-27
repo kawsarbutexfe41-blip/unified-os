@@ -46,7 +46,7 @@ lb config noauto \
   --apt apt \
   --apt-options "-y -o Acquire::Check-Valid-Until=false" \
   --apt-recommends false \
-  --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8 locales=en_US.UTF-8 keyboard-layouts=us username=user" \
+  --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8 locales=en_US.UTF-8 keyboard-layouts=us username=user nottyautologin" \
   --iso-application "UNIFIED OS" \
   --iso-preparer "UNIFIED OS build (live-build)" \
   --iso-publisher "UNIFIED OS" \
