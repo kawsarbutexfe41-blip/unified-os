@@ -5,7 +5,7 @@
 set -eu
 
 HOOK_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-LB_ROOT=$(CDPATH= cd -- "$HOOK_DIR/../.." && pwd)
+LB_ROOT=$(CDPATH= cd -- "$HOOK_DIR/../../.." && pwd)
 CHROOT="$LB_ROOT/chroot"
 BINARY="$LB_ROOT/binary"
 

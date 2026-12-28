@@ -39,10 +39,18 @@ mkdir -p /etc/systemd/system/multi-user.target.wants \
          /etc/systemd/system/getty.target.wants
 
 enable_unit() {
-    local unit="$1" wants_dir="$2" unit_path=""
+    local unit="$1" wants_dir="$2" unit_path="" template=""
+    template="$unit"
+    case "$unit" in
+        *@*) template="${unit%%@*}@.service" ;;
+    esac
     for base in /etc/systemd/system /usr/lib/systemd/system /lib/systemd/system; do
         if [ -f "$base/$unit" ]; then
             unit_path="$base/$unit"
+            break
+        fi
+        if [ -f "$base/$template" ]; then
+            unit_path="$base/$template"
             break
         fi
     done
