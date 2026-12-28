@@ -102,7 +102,9 @@ fn main() {
             let list = list.clone();
             let entries = entries.clone();
             move || {
-                list.remove_all();
+                while let Some(child) = list.first_child() {
+                    list.remove(&child);
+                }
                 let apps = list_webapps();
                 for (_, path) in &apps {
                     let row_box = ui::hbox(10);

@@ -117,7 +117,9 @@ fn main() {
             let items = items.clone();
             let status = status.clone();
             Rc::new(move |query: &str| {
-                list.remove_all();
+                while let Some(child) = list.first_child() {
+                    list.remove(&child);
+                }
                 let found = build_items(query);
                 for it in &found {
                     let row_box = ui::vbox(2);

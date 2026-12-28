@@ -59,7 +59,9 @@ fn main() {
             let list = list.clone();
             let items = items.clone();
             move || {
-                list.remove_all();
+                while let Some(child) = list.first_child() {
+                    list.remove(&child);
+                }
                 let hist = load_history();
                 for entry in &hist {
                     let l = ui::wrap_label(entry, &["mono"]);
