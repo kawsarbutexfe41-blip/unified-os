@@ -496,19 +496,22 @@ fn main() {
         }
         bg_win.set_exclusive_zone(-1);
         bg_win.set_keyboard_mode(KeyboardMode::None);
+        let bg_area = DrawingArea::new();
+        bg_area.set_hexpand(true);
+        bg_area.set_vexpand(true);
         let wp_path = std::path::PathBuf::from(settings_now.wallpaper.trim());
         if !settings_now.wallpaper.trim().is_empty() && wp_path.is_file() {
-            // User-selected wallpaper image (from Wallpaper Studio).
+            // User-selected wallpaper image (from Wallpaper Studio), behind the
+            // transparent bg_area used for desktop clicks and the context menu.
+            let overlay = gtk4::Overlay::new();
             let pic = gtk4::Picture::new();
             pic.set_hexpand(true);
             pic.set_vexpand(true);
-            pic.set_content_fit(gtk4::ContentFit::Cover);
             pic.set_file(Some(&gtk4::gio::File::for_path(&wp_path)));
-            bg_win.set_child(Some(&pic));
+            overlay.set_child(Some(&pic));
+            overlay.add_overlay(&bg_area);
+            bg_win.set_child(Some(&overlay));
         } else {
-            let bg_area = DrawingArea::new();
-            bg_area.set_hexpand(true);
-            bg_area.set_vexpand(true);
             let palette = theme::palette(&settings_now.background);
             let effects = mode_now.background_effects();
             bg_area.set_draw_func(move |_area, cr, w, h| draw_background(cr, w, h, palette, effects));
