@@ -92,3 +92,6 @@ These portable configuration ports are staged in the image and statically checke
 | Phantom PS/2 keyboard release | Microsoft Surface Go / Go 2 / Go 3 | `unified-tune.sh` releases the `i8042 KBD port` and sets manual bind mode only on exact DMI match | **NOT TESTED** |
 | S3 sleep preference | PCs whose kernel lists `deep` in `/sys/power/mem_sleep` | `unified-tune.sh` selects `deep`; kernel argument `unified.mem_sleep=s2idle` or `unified.mem_sleep=deep` overrides | **NOT TESTED** |
 | zram read-ahead and map limit | All systems | `unified-tune.sh` sets `vm.page-cluster=0` and raises `vm.max_map_count` to 1048576 only when lower | **NOT TESTED** |
+| NMI watchdog and scheduler statistics | All systems exposing writable controls | `unified-tune.sh` writes `0` to `/proc/sys/kernel/nmi_watchdog` and `/proc/sys/kernel/sched_schedstats` when writable | **NOT TESTED** |
+| Opt-in TCP BBR | Systems with `bbr` available | `unified-tune.sh` switches TCP congestion control to `bbr` only when `unified.tcp_bbr=1` is on the kernel command line | **NOT TESTED** |
+| Comfortaa font availability | All systems | Unmodified OFL-1.1 font bundled at `/usr/share/fonts/truetype/comfortaa/` with license; not the default UI font | **NOT TESTED** (rendering) |

@@ -44,6 +44,14 @@ if [ -f /etc/udev/hwdb.d/61-unified-keyboard.hwdb ]; then
     fi
 fi
 
+# --- bundled font cache (Comfortaa, SIL OFL-1.1) ------------------------------
+# Refresh the fontconfig cache so the staged OFL font is usable immediately.
+if [ -f /usr/share/fonts/truetype/comfortaa/Comfortaa-VariableFont_wght.ttf ]; then
+    if command -v fc-cache >/dev/null 2>&1; then
+        fc-cache -f >/dev/null 2>&1 || echo "unified hook: WARNING fc-cache failed" >&2
+    fi
+fi
+
 # --- systemd services ---------------------------------------------------------
 mkdir -p /etc/systemd/system/multi-user.target.wants \
          /etc/systemd/system/graphical.target.wants \
@@ -100,6 +108,10 @@ fi
 for need in /usr/bin/labwc /usr/bin/cage /usr/bin/cage /etc/greetd/config.toml \
             /etc/xdg/labwc/rc.xml /etc/xdg/labwc/autostart \
             /etc/udev/hwdb.d/61-unified-keyboard.hwdb \
+            /usr/share/fonts/truetype/comfortaa/Comfortaa-VariableFont_wght.ttf \
+            /usr/share/doc/unified-os/LICENSES/Apache-2.0.txt \
+            /usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt \
+            /usr/share/doc/unified-os/copyright \
             /etc/systemd/system/unified-boot-marker.service \
             /etc/systemd/system/unified-desktop-marker.service \
             /etc/systemd/system/unified-autoinstall.service \

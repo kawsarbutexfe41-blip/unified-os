@@ -29,7 +29,7 @@
 
 `LICENSE` contains the GNU GPL v3 text; source is provided in this repository. No first-party code is copied from third-party projects without attribution.
 
-Adapted third-party material in the default image (added 2026-12-28): a keyboard hwdb record, Surface Go phantom-keyboard release, sleep-mode preference and zram/map-count tuning values were adapted from the LineageOS for PC device tree (Apache-2.0, Copyright 2026 Mateus Seiboth). The full Apache-2.0 text is kept in `LICENSES/Apache-2.0.txt`, the attribution is in `THIRD_PARTY_NOTICES`, and the scope/exclusions are in `docs/ANDROID_LINEAGE_PC_INTEGRATION.md`. No Android APKs, AOSP build files, kernel patches, HAL code or non-free firmware were imported.
+Adapted third-party material in the default image (updated 2026-12-28): a keyboard hwdb record, Surface Go phantom-keyboard release, sleep-mode preference, zram/map-count/nmi-watchdog/schedstats tuning and opt-in TCP BBR tuning values were adapted from the LineageOS for PC device tree (Apache-2.0, Copyright 2026 Mateus Seiboth). The full Apache-2.0 text is kept in `LICENSES/Apache-2.0.txt`, the attribution is in `THIRD_PARTY_NOTICES`, and the scope/exclusions are in `docs/ANDROID_LINEAGE_PC_INTEGRATION.md`. The Comfortaa variable font is bundled unmodified from the same tree under the SIL Open Font License 1.1 (Copyright 2011 The Comfortaa Project Authors, Reserved Font Name "Comfortaa"); the full OFL text is kept in `LICENSES/Comfortaa-OFL.txt` and on the image at `/usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt`, and the font is installed at `/usr/share/fonts/truetype/comfortaa/` but is not the default UI font. No Android APKs, AOSP build files, kernel patches, HAL code or non-free firmware were imported.
 
 ## 3. Third-party components in the default image
 
@@ -53,6 +53,7 @@ All packages come from Debian 13 (trixie) `main` and `contrib` via a pinned snap
 | GRUB / shim / mokutil / efibootmgr | `grub-common`, `grub-efi-amd64`, `grub-efi-amd64-bin`, `grub-efi-amd64-signed`, `shim-signed`, `grub-pc-bin`, `efibootmgr`, `mokutil` | GPL-3.0-or-later / GPL-2.0 / BSD-ish | Bootloader components; Secure Boot not claimed |
 | Archive/filesystem tools | `zip`, `unzip`, `7zip`, `tar`, `gzip`, `bzip2`, `xz-utils`, `squashfs-tools`, `e2fsprogs`, `dosfstools`, `exfatprogs`, `ntfs-3g`, `fuse3`, `parted`, `gdisk` | GPL/LGPL/BSD as per package | Notices on image |
 | Fonts | `fonts-inter`, `fonts-jetbrains-mono`, `fonts-dejavu-core`, `fonts-noto-color-emoji`, `fonts-liberation2` | SIL OFL / permissive | Font license files on image |
+| Comfortaa variable font (not a Debian package) | bundled from LineageOS PC tree at `/usr/share/fonts/truetype/comfortaa/Comfortaa-VariableFont_wght.ttf` | SIL OFL-1.1 (Reserved Font Name "Comfortaa") | Unmodified copy; OFL text at `/usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt`; not the default UI font; manifest generator includes attribution |
 | Icons / themes | `adwaita-icon-theme`, `hicolor-icon-theme`, `librsvg2-common` | LGPL / CC-BY-SA as per package | Notices on image |
 | Live system | `live-boot`, `live-config`, `live-config-systemd` | GPL-3.0-or-later | Removed from installed system by installer |
 

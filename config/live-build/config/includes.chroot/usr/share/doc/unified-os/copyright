@@ -15,10 +15,20 @@ Adapted third-party material:
   portable pieces were adapted into UNIFIED OS:
     - keyboard hwdb record (Dell Drallion brightness keys) in
       /etc/udev/hwdb.d/61-unified-keyboard.hwdb
-    - Surface Go phantom i8042 keyboard release, S3 sleep preference and
-      zram/map-count memory tuning values in /usr/libexec/unified-tune.sh
+    - Surface Go phantom i8042 keyboard release, S3 sleep preference,
+      zram/map-count memory tuning and nmi-watchdog/schedstats/opt-in BBR
+      tuning in /usr/libexec/unified-tune.sh
   The full Apache-2.0 license text is at
   /usr/share/doc/unified-os/LICENSES/Apache-2.0.txt.
   No Android APKs, AOSP build files, kernel patches, HAL code or non-free
   firmware from that tree are included. Scope and exclusions:
   docs/ANDROID_LINEAGE_PC_INTEGRATION.md in the source repository.
+
+Bundled font (not a Debian package):
+  Comfortaa variable font, Copyright 2011 The Comfortaa Project Authors
+  (https://github.com/alexeiva/comfortaa), with Reserved Font Name
+  "Comfortaa", licensed under the SIL Open Font License, Version 1.1.
+  Installed unmodified at
+  /usr/share/fonts/truetype/comfortaa/Comfortaa-VariableFont_wght.ttf.
+  Full license text:
+  /usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt.

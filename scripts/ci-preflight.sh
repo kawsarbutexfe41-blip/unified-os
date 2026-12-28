@@ -73,7 +73,10 @@ note "secret-pattern scan done"
 # 5. Required documentation and policy files.
 for f in LICENSE THIRD_PARTY_NOTICES SECURITY.md README.md docs/ARCHITECTURE.md docs/ROADMAP.md \
          docs/ANDROID_LINEAGE_PC_INTEGRATION.md LICENSES/Apache-2.0.txt \
-         config/live-build/config/includes.chroot/etc/udev/hwdb.d/61-unified-keyboard.hwdb; do
+         LICENSES/Comfortaa-OFL.txt \
+         config/live-build/config/includes.chroot/etc/udev/hwdb.d/61-unified-keyboard.hwdb \
+         config/live-build/config/includes.chroot/usr/share/fonts/truetype/comfortaa/Comfortaa-VariableFont_wght.ttf \
+         config/live-build/config/includes.chroot/usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt; do
   if [ ! -f "$f" ]; then echo "[preflight] FAIL missing required file: $f"; fail=1; fi
 done
 note "required files check done"

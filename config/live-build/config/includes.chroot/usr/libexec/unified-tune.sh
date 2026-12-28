@@ -41,6 +41,27 @@ if [ -w /proc/sys/vm/max_map_count ] && [[ "$max_map" =~ ^[0-9]+$ ]] && [ "$max_
     echo 1048576 > /proc/sys/vm/max_map_count 2>/dev/null || true
 fi
 
+# The NMI watchdog and scheduler statistics wake idle CPUs or collect data nothing on a desktop
+# reads; switch both off when the kernel exposes writable controls.
+for sysctl_path in /proc/sys/kernel/nmi_watchdog /proc/sys/kernel/sched_schedstats; do
+    if [ -w "$sysctl_path" ]; then
+        echo 0 > "$sysctl_path" 2>/dev/null || true
+    fi
+done
+
+# Opt-in TCP BBR via the kernel command line (`unified.tcp_bbr=1`); the default congestion
+# control is left untouched unless explicitly requested.
+for arg in $(cat /proc/cmdline 2>/dev/null || true); do
+    case "$arg" in
+        unified.tcp_bbr=1)
+            if [ -w /proc/sys/net/ipv4/tcp_congestion_control ] && \
+               grep -qw bbr /proc/sys/net/ipv4/tcp_available_congestion_control 2>/dev/null; then
+                echo bbr > /proc/sys/net/ipv4/tcp_congestion_control 2>/dev/null || true
+            fi
+            ;;
+    esac
+done
+
 # Prefer firmware-offered S3 ("deep") over s2idle, as s2idle can drain batteries when a driver
 # does not reach a low state. `unified.mem_sleep=s2idle|deep` on the kernel command line overrides.
 mem_sleep_mode="deep"

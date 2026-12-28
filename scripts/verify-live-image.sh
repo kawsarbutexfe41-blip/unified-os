@@ -56,7 +56,9 @@ fail=0
                 'usr/libexec/unified-autoinstall.sh' \
                 'etc/greetd/config.toml' 'etc/xdg/labwc/rc.xml' 'etc/xdg/labwc/autostart' \
                 'etc/udev/hwdb.d/61-unified-keyboard.hwdb' \
+                'usr/share/fonts/truetype/comfortaa/Comfortaa-VariableFont_wght.ttf' \
                 'usr/share/doc/unified-os/LICENSES/Apache-2.0.txt' \
+                'usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt' \
                 'usr/share/doc/unified-os/copyright' \
                 'etc/systemd/system/unified-boot-marker.service' \
                 'etc/systemd/system/unified-desktop-marker.service' \

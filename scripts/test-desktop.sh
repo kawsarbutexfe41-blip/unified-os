@@ -319,21 +319,35 @@ def check_android_lineage_ports():
         assert token in text, f"keyboard hwdb lacks: {token}"
     tune = open(os.path.join(INC, "usr/libexec/unified-tune.sh"), encoding="utf-8").read()
     for token in ["/proc/sys/vm/page-cluster", "/proc/sys/vm/max_map_count", "unified.mem_sleep",
-                  "/sys/power/mem_sleep", "Surface Go", "i8042 KBD port", "Apache-2.0"]:
+                  "/sys/power/mem_sleep", "Surface Go", "i8042 KBD port", "/proc/sys/kernel/nmi_watchdog",
+                  "/proc/sys/kernel/sched_schedstats", "unified.tcp_bbr=1",
+                  "tcp_congestion_control", "Apache-2.0"]:
         assert token in tune, f"unified-tune.sh lacks Android port token: {token}"
     hook = open(os.path.join(LB, "config/hooks/normal/0100-unified-config.hook.chroot"), encoding="utf-8").read()
     assert "systemd-hwdb update" in hook and "61-unified-keyboard.hwdb" in hook, \
         "chroot hook does not compile or verify keyboard hwdb"
-    for rel in ["LICENSES/Apache-2.0.txt", "docs/ANDROID_LINEAGE_PC_INTEGRATION.md",
+    assert "fc-cache" in hook and "Comfortaa-OFL.txt" in hook, \
+        "chroot hook does not refresh font cache or verify Comfortaa OFL license"
+    font = os.path.join(INC, "usr/share/fonts/truetype/comfortaa/Comfortaa-VariableFont_wght.ttf")
+    assert os.path.isfile(font) and os.path.getsize(font) > 100000, "Comfortaa font missing/empty"
+    for rel in ["LICENSES/Apache-2.0.txt", "LICENSES/Comfortaa-OFL.txt",
+                "docs/ANDROID_LINEAGE_PC_INTEGRATION.md",
                 "config/live-build/config/includes.chroot/usr/share/doc/unified-os/LICENSES/Apache-2.0.txt",
+                "config/live-build/config/includes.chroot/usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt",
                 "config/live-build/config/includes.chroot/usr/share/doc/unified-os/copyright"]:
         assert os.path.isfile(os.path.join(root, rel)), f"missing {rel}"
     image_license = open(os.path.join(root, "config/live-build/config/includes.chroot/usr/share/doc/unified-os/LICENSES/Apache-2.0.txt"), encoding="utf-8").read()
     assert "Apache License" in image_license and "Version 2.0" in image_license, "image Apache-2.0 text incomplete"
+    ofl = open(os.path.join(root, "config/live-build/config/includes.chroot/usr/share/doc/unified-os/LICENSES/Comfortaa-OFL.txt"), encoding="utf-8").read()
+    assert "SIL OPEN FONT LICENSE" in ofl and "Reserved Font Name" in ofl, "Comfortaa OFL text incomplete"
     inv = open(os.path.join(root, "scripts/generate-license-inventory.sh"), encoding="utf-8").read()
     assert "Adapted third-party material" in inv and "Apache-2.0" in inv, \
         "generated THIRD_PARTY_NOTICES.txt lacks adapted-material attribution"
-    return "keyboard hwdb, tuning quirks and Apache-2.0 attribution staged"
+    assert "Comfortaa" in inv and "SIL Open Font License" in inv, \
+        "generated THIRD_PARTY_NOTICES.txt lacks Comfortaa font attribution"
+    notices = open(os.path.join(root, "THIRD_PARTY_NOTICES"), encoding="utf-8").read()
+    assert "Comfortaa" in notices and "unified.tcp_bbr" in notices, "THIRD_PARTY_NOTICES lacks new port notices"
+    return "keyboard hwdb, tuning quirks, Comfortaa OFL font and attribution staged"
 check("android_lineage_ports", check_android_lineage_ports)
 PY
 
