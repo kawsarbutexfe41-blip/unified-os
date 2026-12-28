@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Flex & Health
+Comment=Memory, swap, boot time, hardware tier and Auto-Repair
+Exec=/usr/bin/horizon-health
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true

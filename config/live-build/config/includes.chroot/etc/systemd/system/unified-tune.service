@@ -1,0 +1,12 @@
+[Unit]
+Description=UNIFIED OS adaptive hardware tuning (one-shot)
+After=local-fs.target systemd-modules-load.service
+Before=graphical.target greetd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/unified-tune.sh
+
+[Install]
+WantedBy=multi-user.target

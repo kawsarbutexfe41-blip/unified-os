@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Reboot into Windows once (UEFI only): sets the one-shot EFI BootNext entry for
+# "Windows Boot Manager". UNIFIED OS boots again automatically on the next start.
+set -uo pipefail
+
+if [ ! -d /sys/firmware/efi ]; then
+    echo "This system booted in legacy BIOS mode; one-shot UEFI BootNext needs UEFI firmware." >&2
+    exit 1
+fi
+
+if [ "$(id -u)" -ne 0 ]; then
+    exec pkexec "$0" "$@"
+fi
+
+if ! command -v efibootmgr >/dev/null 2>&1; then
+    echo "efibootmgr is not installed." >&2
+    exit 1
+fi
+
+OUT="$(efibootmgr -v 2>/dev/null)" || { echo "efibootmgr failed to read the boot entries." >&2; exit 1; }
+ENTRY="$(printf '%s\n' "$OUT" | grep -iE 'Windows Boot Manager' | head -n1 | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\).*/\1/p')"
+
+if [ -z "$ENTRY" ]; then
+    echo "No 'Windows Boot Manager' UEFI entry was found." >&2
+    exit 1
+fi
+
+if ! efibootmgr --bootnext "$ENTRY" >/dev/null 2>&1; then
+    echo "Could not set BootNext to $ENTRY." >&2
+    exit 1
+fi
+
+echo "One-shot next boot set to Windows Boot Manager (Boot$ENTRY)."
+if command -v notify-send >/dev/null 2>&1 && [ -n "${SUDO_USER:-}" ]; then
+    runuser -u "$SUDO_USER" -- notify-send "Reboot into Windows" "Next boot will start Windows once (Boot$ENTRY)." >/dev/null 2>&1 || true
+fi
+
+if [ "${2:-}" = "--now" ] || [ "${1:-}" = "--now" ]; then
+    systemctl reboot
+fi

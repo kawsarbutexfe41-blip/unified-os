@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Clipboard History
+Comment=Browse and copy recent clipboard entries
+Exec=/usr/bin/horizon-clipboard
+Icon=edit-paste
+Terminal=false
+Categories=Utility;
+StartupNotify=true

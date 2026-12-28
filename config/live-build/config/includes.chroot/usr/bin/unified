@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# unified — unified CLI for UNIFIED OS (GleamOS-style convenience commands).
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+UNIFIED OS — Command-Line Interface
+
+Usage:
+  unified spotlight                 Open Gleam Spotlight (search + calculator)
+  unified clip                      Open Clipboard History
+  unified health | bench            Open Flex & Health card
+  unified boost [on|off|toggle|run <cmd>]   Toggle Lite Mode / Game Boost
+  unified shot [--full]             Smart Screenshot to ~/Pictures/Screenshots
+  unified webapps                   Create standalone web app launchers
+  unified wallpaper                 Open Wallpaper Studio
+  unified welcome                   Open Welcome and starter packs
+  unified doctor [--fix]            Self-healing check (audio, network, GPU, ZRAM)
+  unified store                     Open Application Center
+  unified taskman                   Open Task Manager
+  unified files | settings          Open Files / Settings
+  unified run <file>                Open a file with the right built-in app
+  unified lite [status|ultra-lite|desktop-lite|desktop-standard|compatibility]
+  unified boot-win [--now]          One-shot reboot into Windows (UEFI)
+  unified help                      Show this help
+EOF
+}
+
+case "${1:-help}" in
+    spotlight|search) exec /usr/bin/horizon-spotlight ;;
+    clip|clipboard) exec /usr/bin/horizon-clipboard ;;
+    health|bench|flex) exec /usr/bin/horizon-health ;;
+    boost|game) shift; exec /usr/bin/horizon-boost "$@" ;;
+    shot|screenshot) shift; exec /usr/bin/horizon-shot "$@" ;;
+    webapps|webapp) exec /usr/bin/horizon-webapps ;;
+    wallpaper|wp) exec /usr/bin/horizon-wallpaper ;;
+    welcome|setup) exec /usr/bin/horizon-welcome ;;
+    doctor|fix) shift; exec /usr/bin/horizon-doctor "$@" ;;
+    store|apps) exec /usr/bin/horizon-appcenter ;;
+    taskman|monitor) exec /usr/bin/horizon-taskman ;;
+    files) exec /usr/bin/horizon-files ;;
+    settings) exec /usr/bin/horizon-settings ;;
+    run) shift; exec /usr/bin/horizon-file-handler "$@" ;;
+    boot-win) shift; exec /usr/bin/horizon-boot-win "$@" ;;
+    lite)
+        shift || true
+        case "${1:-status}" in
+            status) exec /usr/bin/horizon-perf-set --get ;;
+            ultra-lite|desktop-lite|desktop-standard|compatibility)
+                exec pkexec /usr/bin/horizon-perf-set "$1" ;;
+            *) echo "usage: unified lite [status|ultra-lite|desktop-lite|desktop-standard|compatibility]" >&2; exit 2 ;;
+        esac
+        ;;
+    help|-h|--help|"") usage ;;
+    *) echo "Unknown unified command: $1" >&2; usage; exit 1 ;;
+esac

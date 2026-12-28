@@ -51,6 +51,12 @@ The shell is a single instance: shortcut invocations of `horizon-shell --toggle-
 | `Super+Return` | Open Terminal |
 | `Super+E` | Open Files |
 | `Super+I` | Open Settings |
+| `Alt+Space` / `Super+R` | Open **Gleam Spotlight** (apps, files, calculator) |
+| `Super+V` | Open **Clipboard History** |
+| `Super+B` | Open **Flex & Health** card (memory, swap, tier, Auto-Repair) |
+| `Super+G` | Toggle **Game Boost** (Ultra Lite mode) |
+| `Super+Shift+S` | **Smart Screenshot** (region) to `~/Pictures/Screenshots` + clipboard |
+| `Ctrl+Shift+Esc` | Open **Task Manager** |
 
 ## 3. Built-in applications
 
@@ -70,6 +76,13 @@ All first-party applications are installed as `/usr/bin/horizon-*` with desktop 
 | **System Information** | Read-only overview of OS, kernel, CPU, memory, storage and display/session information. | No hardware benchmark. |
 | **Diagnostics Center** | Views for system, boot, hardware, resources and errors; exports a **redacted, user-reviewed diagnostic bundle**. Nothing is uploaded automatically. | Review the bundle contents before sharing it; redaction is best-effort, do not add secrets manually. |
 | **Settings** | Appearance (background/effects), **Performance Mode** (via `pkexec` helper `horizon-perf-set`), system actions and About. | Changing performance mode asks for authorization through polkit. |
+| **Gleam Spotlight** (`horizon-spotlight`) | On-demand application, file and `a+b*c` calculator search; runs only while open. | On-demand only; file search covers Desktop/Documents/Downloads. |
+| **Clipboard History** (`horizon-clipboard`) | `Win+V` history of the last 50 clipboard entries, copy back with `wl-copy`. | The background watcher (`wl-paste --watch`) only wakes on clipboard changes. |
+| **Flex & Health** (`horizon-health`) | Memory, swap, uptime, load, hardware tier, ZRAM, Copy Flex Stats and Auto-Repair (`horizon-doctor --fix`). | Local readings only; no benchmark score claims. |
+| **Web Apps** (`horizon-webapps`) | Turn any `http(s)` URL into a standalone launcher using its own Firefox ESR profile. | Needs Firefox ESR; network required when launched. No Electron. |
+| **Wallpaper Studio** (`horizon-wallpaper`) | Gradient palettes and bundled/custom static images (4K). | Static images only; no live video wallpaper or video daemon on 2 GB systems. |
+| **Welcome** (`horizon-welcome`) | Short first-boot guide, quick links, optional Starter Packs via APT. | Starter Packs need network and an authenticated polkit prompt. |
+| **Open With UNIFIED OS** (`horizon-file-handler`) | Dispatches files by extension (archives, images, text, AppImage, web, docs) and MIME associations in `~/.config/mimeapps.list`. | `.exe/.msi` need Wine installed; `.apk/.dmg` open Compatibility Center. |
 | **Install UNIFIED OS** (`horizon-installer`) | Guided installer: welcome, locale/timezone/keyboard, target disk with explicit erase confirmation, user account/password validation, summary with typed confirmation, progress, reboot. | Erases the selected whole disk. Never run against a real host disk in tests. |
 
 ## 4. Performance modes

@@ -49,6 +49,9 @@ fail=0
                 'usr/bin/horizon-greeter-session' 'usr/bin/horizon-installer' 'usr/bin/horizon-install-engine' \
                 'usr/bin/horizon-files' 'usr/bin/horizon-settings' 'usr/bin/horizon-appcenter' \
                 'usr/bin/horizon-compat' 'usr/bin/horizon-diagnostics' \
+                'usr/bin/horizon-spotlight' 'usr/bin/horizon-health' 'usr/bin/horizon-clipboard' \
+                'usr/bin/horizon-webapps' 'usr/bin/horizon-wallpaper' 'usr/bin/horizon-welcome' \
+                'usr/bin/horizon-file-handler' 'usr/bin/unified' 'usr/libexec/unified-tune.sh' \
                 'usr/libexec/unified-boot-marker.sh' 'usr/libexec/unified-desktop-marker.sh' \
                 'usr/libexec/unified-autoinstall.sh' \
                 'etc/greetd/config.toml' 'etc/xdg/labwc/rc.xml' 'etc/xdg/labwc/autostart' \
@@ -68,7 +71,9 @@ fail=0
     # Executable bits for the first-party scripts and binaries.
     for exe in 'usr/bin/horizon-shell' 'usr/bin/horizon-greeter' 'usr/bin/horizon-session' \
                'usr/bin/horizon-greeter-session' 'usr/bin/horizon-install-engine' \
-               'usr/bin/horizon-installer' 'usr/libexec/unified-boot-marker.sh' \
+               'usr/bin/horizon-installer' 'usr/bin/horizon-doctor' 'usr/bin/horizon-shot' \
+               'usr/bin/horizon-boost' 'usr/bin/horizon-file-handler' 'usr/bin/unified' \
+               'usr/libexec/unified-tune.sh' 'usr/libexec/unified-boot-marker.sh' \
                'usr/libexec/unified-autoinstall.sh' 'etc/xdg/labwc/autostart'; do
       if grep -qE "^-rwx.*squashfs-root/$exe$" "$SQUASH_TMP/listing.txt"; then
         echo "CHECK OK: executable: /$exe"

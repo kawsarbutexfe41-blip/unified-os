@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Lite Mode & Game Boost (Win+G): toggles Ultra Lite mode for maximum FPS and can
+# wrap a game with gamemoderun when GameMode is installed.
+set -uo pipefail
+
+STATE="${XDG_RUNTIME_DIR:-/tmp}/unifiedos-boost"
+ACTION="${1:-toggle}"
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send "$1" "${2:-}" >/dev/null 2>&1 || true
+    fi
+}
+
+if [ "$ACTION" = "toggle" ]; then
+    if [ -e "$STATE" ]; then ACTION="off"; else ACTION="on"; fi
+fi
+
+case "$ACTION" in
+    on)
+        if pkexec /usr/bin/horizon-perf-set ultra-lite >/dev/null 2>&1; then
+            touch "$STATE" 2>/dev/null || true
+            notify "Game Boost ON" "Ultra Lite mode active. Press Win+G again to turn it off."
+            echo "Game Boost: on (ultra-lite)"
+        else
+            notify "Game Boost" "Could not change performance mode (authentication cancelled)."
+            echo "Game Boost: could not change mode" >&2
+            exit 1
+        fi
+        ;;
+    off)
+        if pkexec /usr/bin/horizon-perf-set desktop-lite >/dev/null 2>&1; then
+            rm -f "$STATE" 2>/dev/null || true
+            notify "Game Boost OFF" "Desktop Lite mode restored."
+            echo "Game Boost: off (desktop-lite)"
+        else
+            notify "Game Boost" "Could not restore performance mode."
+            echo "Game Boost: could not restore mode" >&2
+            exit 1
+        fi
+        ;;
+    status)
+        if [ -e "$STATE" ]; then echo "on"; else echo "off"; fi
+        ;;
+    run)
+        shift || true
+        if [ "$#" -eq 0 ]; then
+            echo "usage: horizon-boost run <command> [args...]" >&2
+            exit 2
+        fi
+        if command -v gamemoderun >/dev/null 2>&1; then
+            exec gamemoderun "$@"
+        fi
+        exec "$@"
+        ;;
+    *)
+        echo "usage: horizon-boost [on|off|toggle|status|run <cmd...>]" >&2
+        exit 2
+        ;;
+esac

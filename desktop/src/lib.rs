@@ -11,6 +11,7 @@ use gtk4::prelude::*;
 pub mod branding;
 pub mod catalog;
 pub mod diag;
+pub mod extras;
 pub mod perf;
 pub mod settings;
 pub mod sys;

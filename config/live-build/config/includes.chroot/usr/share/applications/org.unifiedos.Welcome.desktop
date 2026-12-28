@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Comment=First-boot guide and optional starter packs
+Exec=/usr/bin/horizon-welcome
+Icon=help-about
+Terminal=false
+Categories=System;
+StartupNotify=true

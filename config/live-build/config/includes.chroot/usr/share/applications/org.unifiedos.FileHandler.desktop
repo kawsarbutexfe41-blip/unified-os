@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Open With UNIFIED OS
+Comment=Open files by type with the right built-in app
+Exec=/usr/bin/horizon-file-handler
+Icon=system-run
+Terminal=false
+Categories=System;
+NoDisplay=true

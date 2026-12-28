@@ -194,7 +194,7 @@ def check_desktop_entries():
             mm = re.search(k + r':\s*"([^"]*)"', block)
             return mm.group(1) if mm else ""
         entries.append({"id": g("id"), "name": g("name"), "command": g("command"), "desktop_id": g("desktop_id")})
-    assert len(entries) == 13, f"expected 13 catalog apps, found {len(entries)}"
+    assert len(entries) == 20, f"expected 20 catalog apps, found {len(entries)}"
     appdir = os.path.join(INC, "usr/share/applications")
     probs = []
     for e in entries:

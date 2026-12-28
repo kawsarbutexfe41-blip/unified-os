@@ -22,8 +22,11 @@ passwd -l greeter >/dev/null 2>&1 || true
 # --- permissions of first-party scripts (belt and braces for checkout modes) --
 for f in /usr/bin/horizon-session /usr/bin/horizon-greeter-session \
          /usr/bin/horizon-install-engine \
+         /usr/bin/horizon-doctor /usr/bin/horizon-shot /usr/bin/horizon-boost \
+         /usr/bin/horizon-boot-win /usr/bin/horizon-file-handler /usr/bin/unified \
          /usr/libexec/unified-boot-marker.sh /usr/libexec/unified-desktop-marker.sh \
          /usr/libexec/unified-autoinstall.sh /usr/libexec/unified-perf-probe.sh \
+         /usr/libexec/unified-clip-save.sh /usr/libexec/unified-tune.sh \
          /etc/xdg/labwc/autostart; do
     if [ -e "$f" ]; then
         chmod 0755 "$f"
@@ -54,6 +57,7 @@ enable_unit greetd.service /etc/systemd/system/graphical.target.wants
 enable_unit unified-boot-marker.service /etc/systemd/system/multi-user.target.wants
 enable_unit unified-desktop-marker.service /etc/systemd/system/graphical.target.wants
 enable_unit unified-autoinstall.service /etc/systemd/system/multi-user.target.wants
+enable_unit unified-tune.service /etc/systemd/system/multi-user.target.wants
 enable_unit serial-getty@ttyS0.service /etc/systemd/system/getty.target.wants
 
 # Boot to the graphical sign-in screen (greetd).
@@ -83,7 +87,11 @@ for need in /usr/bin/labwc /usr/bin/cage /usr/bin/cage /etc/greetd/config.toml \
             /usr/libexec/unified-desktop-marker.sh \
             /usr/libexec/unified-autoinstall.sh /usr/libexec/unified-perf-probe.sh \
             /usr/bin/horizon-session /usr/bin/horizon-greeter-session \
-            /usr/bin/horizon-install-engine; do
+            /usr/bin/horizon-install-engine \
+            /usr/bin/horizon-doctor /usr/bin/horizon-shot /usr/bin/horizon-boost \
+            /usr/bin/horizon-boot-win /usr/bin/horizon-file-handler /usr/bin/unified \
+            /usr/libexec/unified-clip-save.sh /usr/libexec/unified-tune.sh \
+            /etc/systemd/system/unified-tune.service; do
     if [ ! -e "$need" ]; then
         echo "unified hook: ERROR required file missing: $need" >&2
         exit 1

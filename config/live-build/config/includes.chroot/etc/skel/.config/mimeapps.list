@@ -1,0 +1,16 @@
+[Default Applications]
+application/zip=org.unifiedos.FileHandler.desktop
+application/x-7z-compressed=org.unifiedos.FileHandler.desktop
+application/x-rar-compressed=org.unifiedos.FileHandler.desktop
+application/x-tar=org.unifiedos.FileHandler.desktop
+application/x-debian-package=org.unifiedos.FileHandler.desktop
+application/x-ms-dos-executable=org.unifiedos.FileHandler.desktop
+application/x-msi=org.unifiedos.FileHandler.desktop
+application/vnd.android.package-archive=org.unifiedos.FileHandler.desktop
+application/x-cd-image=org.unifiedos.FileHandler.desktop
+image/png=org.unifiedos.Viewer.desktop
+image/jpeg=org.unifiedos.Viewer.desktop
+image/webp=org.unifiedos.Viewer.desktop
+image/svg+xml=org.unifiedos.Viewer.desktop
+text/plain=org.unifiedos.Editor.desktop
+text/markdown=org.unifiedos.Editor.desktop

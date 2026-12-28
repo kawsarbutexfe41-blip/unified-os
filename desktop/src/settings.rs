@@ -7,6 +7,9 @@ use std::path::{Path, PathBuf};
 fn default_background() -> String {
     "midnight".to_string()
 }
+fn default_wallpaper() -> String {
+    String::new()
+}
 fn default_perf() -> String {
     "desktop-lite".to_string()
 }
@@ -18,6 +21,8 @@ fn default_true() -> bool {
 pub struct Settings {
     #[serde(default = "default_background")]
     pub background: String,
+    #[serde(default = "default_wallpaper")]
+    pub wallpaper: String,
     #[serde(default = "default_perf")]
     pub performance_mode: String,
     #[serde(default = "default_true")]
@@ -34,6 +39,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             background: default_background(),
+            wallpaper: default_wallpaper(),
             performance_mode: default_perf(),
             clock_24h: true,
             show_clock_seconds: false,
@@ -82,6 +88,11 @@ impl Settings {
         }
         if crate::perf::PerformanceMode::from_id(&self.performance_mode).is_none() {
             self.performance_mode = default_perf();
+        }
+        // A wallpaper must be an absolute path; relative or control-character
+        // values fall back to the gradient palette.
+        if self.wallpaper.chars().any(|c| c.is_control()) || !self.wallpaper.starts_with('/') {
+            self.wallpaper = default_wallpaper();
         }
         self
     }

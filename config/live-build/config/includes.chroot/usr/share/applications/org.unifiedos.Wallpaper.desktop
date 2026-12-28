@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper Studio
+Comment=Choose gradients or static 4K wallpapers
+Exec=/usr/bin/horizon-wallpaper
+Icon=preferences-desktop-wallpaper
+Terminal=false
+Categories=Settings;DesktopSettings;
+StartupNotify=true

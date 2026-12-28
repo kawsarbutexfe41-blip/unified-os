@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Web Apps
+Comment=Turn any website into a standalone launcher
+Exec=/usr/bin/horizon-webapps
+Icon=web-browser
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true

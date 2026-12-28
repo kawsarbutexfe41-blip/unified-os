@@ -19,6 +19,12 @@ if [ -x /usr/bin/dunst ]; then
     /usr/bin/dunst >/dev/null 2>&1 &
 fi
 
+# Clipboard history watcher (Win+V). wl-paste only wakes on clipboard changes;
+# the history is a single small file and is capped at 50 entries.
+if [ -x /usr/bin/wl-paste ] && [ -x /usr/libexec/unified-clip-save.sh ]; then
+    (wl-paste --watch /usr/libexec/unified-clip-save.sh >/dev/null 2>&1 &)
+fi
+
 # The UNIFIED OS desktop shell: panel, dock, launcher, overview, notifications
 # and control center (GTK4 layer-shell).
 /usr/bin/horizon-shell &

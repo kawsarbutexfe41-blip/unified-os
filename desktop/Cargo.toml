@@ -74,6 +74,30 @@ path = "src/bin/horizon-installer.rs"
 name = "horizon-perf-set"
 path = "src/bin/horizon-perf-set.rs"
 
+[[bin]]
+name = "horizon-spotlight"
+path = "src/bin/horizon-spotlight.rs"
+
+[[bin]]
+name = "horizon-health"
+path = "src/bin/horizon-health.rs"
+
+[[bin]]
+name = "horizon-clipboard"
+path = "src/bin/horizon-clipboard.rs"
+
+[[bin]]
+name = "horizon-webapps"
+path = "src/bin/horizon-webapps.rs"
+
+[[bin]]
+name = "horizon-wallpaper"
+path = "src/bin/horizon-wallpaper.rs"
+
+[[bin]]
+name = "horizon-welcome"
+path = "src/bin/horizon-welcome.rs"
+
 [dependencies]
 gtk4 = "0.9"
 gtk4-layer-shell = "0.4"

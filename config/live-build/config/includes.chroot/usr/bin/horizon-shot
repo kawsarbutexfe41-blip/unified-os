@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Smart Screenshot (Win+Shift+S): region capture by default, --full for the whole
+# screen. Saves to ~/Pictures/Screenshots and copies the PNG to the clipboard.
+set -uo pipefail
+
+MODE="${1:---region}"
+DIR="${HOME:-/tmp}/Pictures/Screenshots"
+mkdir -p "$DIR" 2>/dev/null || true
+FILE="$DIR/screenshot-$(date +%Y%m%d-%H%M%S).png"
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send "$1" "${2:-}" >/dev/null 2>&1 || true
+    fi
+}
+
+if ! command -v grim >/dev/null 2>&1; then
+    notify "Screenshot failed" "grim is not installed"
+    echo "grim is not installed" >&2
+    exit 1
+fi
+
+geometry=""
+if [ "$MODE" != "--full" ] && command -v slurp >/dev/null 2>&1; then
+    geometry="$(slurp 2>/dev/null || true)"
+    if [ -z "$geometry" ]; then
+        exit 0
+    fi
+fi
+
+if [ -n "$geometry" ]; then
+    grim -g "$geometry" "$FILE" || { notify "Screenshot failed" "grim could not capture the region"; exit 1; }
+else
+    grim "$FILE" || { notify "Screenshot failed" "grim could not capture the screen"; exit 1; }
+fi
+
+if command -v wl-copy >/dev/null 2>&1; then
+    wl-copy < "$FILE" >/dev/null 2>&1 || true
+fi
+notify "Screenshot saved" "$FILE"
+printf '%s\n' "$FILE"

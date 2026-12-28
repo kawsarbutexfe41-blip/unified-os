@@ -36,6 +36,12 @@ config/live-build/config/rootfs
 !/config/live-build/config/includes.chroot/usr/bin/horizon-session
 !/config/live-build/config/includes.chroot/usr/bin/horizon-greeter-session
 !/config/live-build/config/includes.chroot/usr/bin/horizon-install-engine
+# Hand-written first-party helper scripts (not compiled binaries)
+!/config/live-build/config/includes.chroot/usr/bin/horizon-doctor
+!/config/live-build/config/includes.chroot/usr/bin/horizon-shot
+!/config/live-build/config/includes.chroot/usr/bin/horizon-boost
+!/config/live-build/config/includes.chroot/usr/bin/horizon-boot-win
+!/config/live-build/config/includes.chroot/usr/bin/horizon-file-handler
 
 # QEMU / VirtualBox test scratch
 /test-scratch/

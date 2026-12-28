@@ -111,6 +111,29 @@
     <keybind key="W-i">
       <action name="Execute" command="/usr/bin/horizon-settings" />
     </keybind>
+
+    <!-- Gleam-style on-demand features (no hotkey daemon needed) -->
+    <keybind key="A-space">
+      <action name="Execute" command="/usr/bin/horizon-spotlight" />
+    </keybind>
+    <keybind key="W-r">
+      <action name="Execute" command="/usr/bin/horizon-spotlight" />
+    </keybind>
+    <keybind key="W-v">
+      <action name="Execute" command="/usr/bin/horizon-clipboard" />
+    </keybind>
+    <keybind key="W-b">
+      <action name="Execute" command="/usr/bin/horizon-health" />
+    </keybind>
+    <keybind key="W-g">
+      <action name="Execute" command="/usr/bin/horizon-boost toggle" />
+    </keybind>
+    <keybind key="W-S-s">
+      <action name="Execute" command="/usr/bin/horizon-shot" />
+    </keybind>
+    <keybind key="C-S-Escape">
+      <action name="Execute" command="/usr/bin/horizon-taskman" />
+    </keybind>
   </keyboard>
 
   <mouse>

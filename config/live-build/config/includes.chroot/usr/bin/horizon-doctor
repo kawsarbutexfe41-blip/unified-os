@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# UNIFIED OS Doctor — self-heal checks for audio, Wi-Fi, GPU, ZRAM and desktop
+# caches. Prints a short report. With --fix it applies safe, non-destructive fixes.
+set -uo pipefail
+
+FIX=0
+[ "${1:-}" = "--fix" ] && FIX=1
+say() { printf '%s\n' "$*"; }
+ok() { say "OK    $*"; }
+warn() { say "WARN  $*"; }
+
+say "UNIFIED OS Doctor (fix=$FIX)"
+
+# --- Memory ---
+if [ -r /proc/meminfo ]; then
+    mt=$(awk '/^MemTotal:/{print $2}' /proc/meminfo)
+    ma=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+    ok "Memory: total $((mt / 1024)) MB, available $((ma / 1024)) MB"
+fi
+
+# --- Audio ---
+if command -v aplay >/dev/null 2>&1 && aplay -l 2>/dev/null | grep -q '^card'; then
+    ok "Audio: sound card visible to ALSA"
+else
+    warn "Audio: no ALSA card or aplay not available"
+    if [ "$FIX" = 1 ]; then
+        alsactl init >/dev/null 2>&1 || true
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl --user restart wireplumber pipewire pipewire-pulse >/dev/null 2>&1 || true
+        fi
+        say "FIX   reinitialised ALSA and restarted user PipeWire services"
+    fi
+fi
+
+# --- Network ---
+if command -v nmcli >/dev/null 2>&1; then
+    net=$(nmcli -t -f DEVICE,STATE device 2>/dev/null | grep -v 'unmanaged\|unavailable' | head -n 3 | tr '\n' ';')
+    if [ -n "$net" ]; then
+        ok "Network: $net"
+    else
+        warn "Network: NetworkManager reports no active device"
+    fi
+    if [ "$FIX" = 1 ]; then
+        nmcli networking on >/dev/null 2>&1 || true
+    fi
+else
+    warn "Network: nmcli not available"
+fi
+
+# --- Graphics ---
+if [ -d /sys/class/drm ] && ls /sys/class/drm/card* >/dev/null 2>&1; then
+    ok "Graphics: DRM card(s) present: $(ls /sys/class/drm | grep -E '^card[0-9]+$' | tr '\n' ' ')"
+else
+    warn "Graphics: no DRM card node found"
+fi
+
+# --- ZRAM ---
+if [ -e /sys/block/zram0 ]; then
+    ok "ZRAM: /sys/block/zram0 active"
+else
+    warn "ZRAM: zram0 not present"
+    if [ "$FIX" = 1 ]; then
+        modprobe zram >/dev/null 2>&1 && ok "FIX   loaded zram module" || warn "Could not load zram module"
+    fi
+fi
+
+# --- Input / desktop caches ---
+if [ "$FIX" = 1 ]; then
+    udevadm control --reload-rules >/dev/null 2>&1 || true
+    udevadm trigger --subsystem-match=input >/dev/null 2>&1 || true
+    update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+    say "FIX   reloaded udev rules and desktop database"
+fi
+
+say "Doctor finished."
+exit 0

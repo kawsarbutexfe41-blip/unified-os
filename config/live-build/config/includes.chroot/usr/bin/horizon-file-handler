@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Open a file with the right first-party UNIFIED OS application. Used by the
+# "Open With UNIFIED OS" launcher and default MIME associations.
+set -uo pipefail
+
+f="${1:-}"
+if [ -z "$f" ] || [ ! -e "$f" ]; then
+    exit 2
+fi
+
+notify() {
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send "$1" "${2:-}" >/dev/null 2>&1 || true
+    fi
+}
+
+lower="$(printf '%s' "$f" | tr 'A-Z' 'a-z')"
+
+case "$lower" in
+    *.zip|*.7z|*.rar|*.tar|*.tar.gz|*.tgz|*.tar.xz|*.txz|*.tar.zst|*.tar.bz2|*.iso|*.cab)
+        exec /usr/bin/horizon-archive "$f" ;;
+    *.png|*.jpg|*.jpeg|*.webp|*.svg|*.gif|*.bmp)
+        exec /usr/bin/horizon-viewer "$f" ;;
+    *.txt|*.md|*.c|*.h|*.rs|*.sh|*.json|*.toml|*.cfg|*.conf|*.log|*.ini|*.yml|*.yaml)
+        exec /usr/bin/horizon-editor "$f" ;;
+    *.appimage)
+        chmod +x "$f" 2>/dev/null || true
+        "$f" >/dev/null 2>&1 &
+        ;;
+    *.deb)
+        notify "Package file" "Use a terminal: sudo apt install '$f' — or install from Application Center."
+        ;;
+    *.exe|*.msi|*.bat|*.cmd)
+        if command -v wine >/dev/null 2>&1; then
+            (wine "$f" >/dev/null 2>&1 &)
+        else
+            notify "Windows application" "Wine is not installed. Open Compatibility Center to set up Windows apps."
+            (/usr/bin/horizon-compat >/dev/null 2>&1 &)
+        fi
+        ;;
+    *.apk|*.xapk|*.apkm|*.dmg|*.app|*.pkg)
+        notify "Compatibility" "Android/macOS files need the optional compatibility layer. Opening Compatibility Center."
+        (/usr/bin/horizon-compat >/dev/null 2>&1 &)
+        ;;
+    *.html|*.htm|*.pdf)
+        if command -v firefox-esr >/dev/null 2>&1; then
+            (firefox-esr "$f" >/dev/null 2>&1 &)
+        else
+            notify "No browser" "Firefox ESR is not installed."
+        fi
+        ;;
+    http://*|https://*)
+        exec /usr/bin/horizon-browser "$f" ;;
+    *)
+        exec /usr/bin/horizon-editor "$f" ;;
+esac
+exit 0

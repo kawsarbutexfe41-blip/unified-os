@@ -124,7 +124,7 @@ HOMEDIR="$(get_env HOME)"; [ -n "$HOMEDIR" ] || HOMEDIR="/home/$LIVE_USER"
 USER_LANG="$(get_env LANG)"; [ -n "$USER_LANG" ] || USER_LANG="C.UTF-8"
 OUT "UNIFIED_PERF_APPS_BEGIN user=$LIVE_USER uid=$UID_NUM runtime=$XDG_RUNTIME_DIR display=$WAYLAND_DISPLAY"
 
-APPS="files terminal editor viewer archive browser appcenter compat taskman sysinfo diagnostics settings installer"
+APPS="files terminal editor viewer archive browser appcenter compat taskman sysinfo diagnostics settings installer spotlight clipboard health webapps wallpaper welcome"
 for app in $APPS; do
     bin="/usr/bin/horizon-$app"
     if [ ! -x "$bin" ]; then

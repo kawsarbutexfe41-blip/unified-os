@@ -100,6 +100,11 @@ mokutil
 
 # --- Applications and compatibility runtime -----------------------------------
 firefox-esr
+wl-clipboard
+grim
+slurp
+zram-tools
+libnotify-bin
 zip
 unzip
 7zip
