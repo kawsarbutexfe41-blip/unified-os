@@ -324,8 +324,15 @@ def check_android_lineage_ports():
     hook = open(os.path.join(LB, "config/hooks/normal/0100-unified-config.hook.chroot"), encoding="utf-8").read()
     assert "systemd-hwdb update" in hook and "61-unified-keyboard.hwdb" in hook, \
         "chroot hook does not compile or verify keyboard hwdb"
-    for rel in ["LICENSES/Apache-2.0.txt", "docs/ANDROID_LINEAGE_PC_INTEGRATION.md"]:
+    for rel in ["LICENSES/Apache-2.0.txt", "docs/ANDROID_LINEAGE_PC_INTEGRATION.md",
+                "config/live-build/config/includes.chroot/usr/share/doc/unified-os/LICENSES/Apache-2.0.txt",
+                "config/live-build/config/includes.chroot/usr/share/doc/unified-os/copyright"]:
         assert os.path.isfile(os.path.join(root, rel)), f"missing {rel}"
+    image_license = open(os.path.join(root, "config/live-build/config/includes.chroot/usr/share/doc/unified-os/LICENSES/Apache-2.0.txt"), encoding="utf-8").read()
+    assert "Apache License" in image_license and "Version 2.0" in image_license, "image Apache-2.0 text incomplete"
+    inv = open(os.path.join(root, "scripts/generate-license-inventory.sh"), encoding="utf-8").read()
+    assert "Adapted third-party material" in inv and "Apache-2.0" in inv, \
+        "generated THIRD_PARTY_NOTICES.txt lacks adapted-material attribution"
     return "keyboard hwdb, tuning quirks and Apache-2.0 attribution staged"
 check("android_lineage_ports", check_android_lineage_ports)
 PY

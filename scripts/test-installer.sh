@@ -166,10 +166,15 @@ run_mode() {
     qemu_stop "$qpid" 10
     install_secs=$(( $(date +%s) - t0 ))
 
-    if grep -q '^UNIFIED_AUTOINSTALL_DONE' "$install_log" 2>/dev/null && \
-       grep -qE '^AUTO\|DONE$' "$install_log" 2>/dev/null && \
-       grep -qE '^AUTO\|STEP\|100\|' "$install_log" 2>/dev/null && \
-       ! grep -qE '^AUTO\|ERROR\|' "$install_log" 2>/dev/null; then
+    # QEMU's serial file uses CRLF line endings; strip CR so end-anchored
+    # marker checks match the engine's log lines.
+    local install_norm="$dir/install.normalized.log"
+    tr -d '\r' < "$install_log" > "$install_norm" 2>/dev/null || : > "$install_norm"
+
+    if grep -q '^UNIFIED_AUTOINSTALL_DONE' "$install_norm" 2>/dev/null && \
+       grep -qE '^AUTO\|DONE$' "$install_norm" 2>/dev/null && \
+       grep -qE '^AUTO\|STEP\|100\|' "$install_norm" 2>/dev/null && \
+       ! grep -qE '^AUTO\|ERROR\|' "$install_norm" 2>/dev/null; then
         install_status="PASSED"; install_passed=1
         echo "[test-installer] mode=$mode: install PASSED in ${install_secs}s"
     else
