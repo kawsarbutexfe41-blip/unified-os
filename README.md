@@ -33,6 +33,10 @@ reports/                  Feasibility/audits and recorded build/test/performance
 dist/                     Local final artifact output (git-ignored)
 ```
 
+## Android/LineageOS PC device-tree reuse
+
+Selected portable, license-clean pieces from the separate LineageOS 24.0 PC device tree are adapted into UNIFIED OS with Apache-2.0 attribution: a per-machine keyboard hwdb record, Surface Go phantom-keyboard release, sleep-mode preference and memory-tuning values. Android-only APKs, AOSP build files, kernel patches, HAL code and non-free firmware are not imported. Full inventory, decisions and deferred items: [`docs/ANDROID_LINEAGE_PC_INTEGRATION.md`](docs/ANDROID_LINEAGE_PC_INTEGRATION.md).
+
 ## Build and test
 
 - Full build/test instructions: [`docs/FINAL_BUILD_GUIDE.md`](docs/FINAL_BUILD_GUIDE.md).

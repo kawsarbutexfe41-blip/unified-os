@@ -29,6 +29,8 @@
 
 `LICENSE` contains the GNU GPL v3 text; source is provided in this repository. No first-party code is copied from third-party projects without attribution.
 
+Adapted third-party material in the default image (added 2026-12-28): a keyboard hwdb record, Surface Go phantom-keyboard release, sleep-mode preference and zram/map-count tuning values were adapted from the LineageOS for PC device tree (Apache-2.0, Copyright 2026 Mateus Seiboth). The full Apache-2.0 text is kept in `LICENSES/Apache-2.0.txt`, the attribution is in `THIRD_PARTY_NOTICES`, and the scope/exclusions are in `docs/ANDROID_LINEAGE_PC_INTEGRATION.md`. No Android APKs, AOSP build files, kernel patches, HAL code or non-free firmware were imported.
+
 ## 3. Third-party components in the default image
 
 All packages come from Debian 13 (trixie) `main` and `contrib` via a pinned snapshot. Each package keeps its copyright and license text on the image under `/usr/share/doc/<package>/copyright`. Key components:

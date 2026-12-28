@@ -308,6 +308,26 @@ def check_live_identity():
     assert 'live_username = "user"' in brand and 'license = "GPL-3.0-or-later"' in brand
     return "os-release, live user groups and branding present"
 check("live_identity_branding", check_live_identity)
+
+# 2j. Portable Android/LineageOS PC tree additions (config, quirks, attribution).
+def check_android_lineage_ports():
+    hwdb = os.path.join(INC, "etc/udev/hwdb.d/61-unified-keyboard.hwdb")
+    assert os.path.isfile(hwdb), "missing keyboard hwdb additions"
+    text = open(hwdb, encoding="utf-8").read()
+    for token in ["svnGOOGLE:pnDrallion", "KEYBOARD_KEY_95=brightnessdown", "KEYBOARD_KEY_91=brightnessup",
+                  "Apache-2.0"]:
+        assert token in text, f"keyboard hwdb lacks: {token}"
+    tune = open(os.path.join(INC, "usr/libexec/unified-tune.sh"), encoding="utf-8").read()
+    for token in ["/proc/sys/vm/page-cluster", "/proc/sys/vm/max_map_count", "unified.mem_sleep",
+                  "/sys/power/mem_sleep", "Surface Go", "i8042 KBD port", "Apache-2.0"]:
+        assert token in tune, f"unified-tune.sh lacks Android port token: {token}"
+    hook = open(os.path.join(LB, "config/hooks/normal/0100-unified-config.hook.chroot"), encoding="utf-8").read()
+    assert "systemd-hwdb update" in hook and "61-unified-keyboard.hwdb" in hook, \
+        "chroot hook does not compile or verify keyboard hwdb"
+    for rel in ["LICENSES/Apache-2.0.txt", "docs/ANDROID_LINEAGE_PC_INTEGRATION.md"]:
+        assert os.path.isfile(os.path.join(root, rel)), f"missing {rel}"
+    return "keyboard hwdb, tuning quirks and Apache-2.0 attribution staged"
+check("android_lineage_ports", check_android_lineage_ports)
 PY
 
 # ---------------------------------------------------------------------------

@@ -104,3 +104,13 @@ Use **Diagnostics Center → Export bundle**. Review the content list before sha
 ## 10. Known release limitations (do not file as surprises)
 
 VirtualBox manual testing is **NOT TESTED** by the project; Secure Boot is disabled; no non-free firmware/drivers; audio, camera, Bluetooth and WiFi hardware are not verified; accessibility features are minimal; no PTY terminal; Waydroid/Android is unavailable in VMs; Wine is optional; no mobile ARM64 phone image is claimed.
+
+## 11. Hardware quirks carried over from the LineageOS PC tree
+
+These quirks are staged in the image and are **NOT TESTED** on the named physical hardware; they are guarded so they do nothing on other machines.
+
+- **Sleep mode:** at boot, `unified-tune.sh` prefers S3 (`deep`) when `/sys/power/mem_sleep` lists it. To override, add `unified.mem_sleep=s2idle` (or `unified.mem_sleep=deep`) to the kernel command line in the boot loader. Inspect the current choice with `cat /sys/power/mem_sleep` (the bracketed value is active).
+- **Microsoft Surface Go / Go 2 / Go 3 phantom keyboard:** `unified-tune.sh` releases the firmware-reported `i8042 KBD port` so a detachable Type Cover works as expected. Only exact Surface Go DMI names are affected. Check `dmesg | grep i8042` or `/sys/devices/platform/i8042/serio*/description`.
+- **Dell Latitude 7410 Chromebook Enterprise brightness keys:** `/etc/udev/hwdb.d/61-unified-keyboard.hwdb` maps the Wilco EC scan codes; the chroot hook compiles it with `systemd-hwdb update`. On the installed system, verify with `sudo systemd-hwdb query 'evdev:atkbd:dmi:bvn*:bvr*:bd*:svnGOOGLE:pnDrallion*:*'` (the command is diagnostic only).
+- **Memory tuning:** `vm.page-cluster=0` avoids zram read-ahead waste and `vm.max_map_count` is raised to 1048576 only when lower. Check with `sysctl vm.page-cluster vm.max_map_count`.
+- **Attribution and inventory:** `docs/ANDROID_LINEAGE_PC_INTEGRATION.md`, `LICENSES/Apache-2.0.txt` and `THIRD_PARTY_NOTICES`.

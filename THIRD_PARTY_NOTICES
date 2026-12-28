@@ -34,6 +34,13 @@ the generated package manifest for each build):
   on explicit user request through APT; no Microsoft assets are bundled.
 - Waydroid (GPL-3.0-or-later) — optional, not installed in the default image; requires a
   binder-capable kernel; Android images/GApps are never bundled.
+- LineageOS for PC device tree (Apache-2.0, Copyright 2026 Mateus Seiboth) — selected
+  portable configuration and hardware-quirk knowledge was adapted into UNIFIED OS
+  (Dell Drallion brightness-key hwdb record, Surface Go phantom-keyboard release,
+  sleep-mode preference, zram/map-count tuning). The full Apache-2.0 text is in
+  LICENSES/Apache-2.0.txt; scope and exclusions are in
+  docs/ANDROID_LINEAGE_PC_INTEGRATION.md. No Android APKs, AOSP build files, kernel
+  patches, HAL code or firmware from that tree are included.
 
 The UNIFIED OS installer (Horizon Installer: `horizon-installer` UI and
 `horizon-install-engine`) is first-party code under GPL-3.0-or-later. Calamares is not

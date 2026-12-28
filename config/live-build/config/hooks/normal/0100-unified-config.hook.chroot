@@ -33,6 +33,17 @@ for f in /usr/bin/horizon-session /usr/bin/horizon-greeter-session \
     fi
 done
 
+# --- keyboard hwdb additions --------------------------------------------------
+# Compile the hwdb database so the staged per-machine keyboard records
+# (/etc/udev/hwdb.d/61-unified-keyboard.hwdb) are effective on first boot.
+if [ -f /etc/udev/hwdb.d/61-unified-keyboard.hwdb ]; then
+    if command -v systemd-hwdb >/dev/null 2>&1; then
+        systemd-hwdb update || echo "unified hook: WARNING systemd-hwdb update failed" >&2
+    else
+        echo "unified hook: WARNING systemd-hwdb not found; keyboard hwdb not compiled" >&2
+    fi
+fi
+
 # --- systemd services ---------------------------------------------------------
 mkdir -p /etc/systemd/system/multi-user.target.wants \
          /etc/systemd/system/graphical.target.wants \
@@ -88,6 +99,7 @@ fi
 # --- sanity checks (fail the build early if something is missing) -------------
 for need in /usr/bin/labwc /usr/bin/cage /usr/bin/cage /etc/greetd/config.toml \
             /etc/xdg/labwc/rc.xml /etc/xdg/labwc/autostart \
+            /etc/udev/hwdb.d/61-unified-keyboard.hwdb \
             /etc/systemd/system/unified-boot-marker.service \
             /etc/systemd/system/unified-desktop-marker.service \
             /etc/systemd/system/unified-autoinstall.service \

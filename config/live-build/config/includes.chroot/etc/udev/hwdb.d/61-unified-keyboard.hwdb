@@ -1,0 +1,19 @@
+# UNIFIED OS keyboard hardware database additions.
+# Adapted from the LineageOS for PC device tree
+# (device/pc/pc_x86_64/keyboard/61-pc-keyboard.hwdb), Copyright 2026 Mateus Seiboth,
+# licensed under the Apache License 2.0. See THIRD_PARTY_NOTICES,
+# LICENSES/Apache-2.0.txt and docs/ANDROID_LINEAGE_PC_INTEGRATION.md.
+# Format is systemd's KEYBOARD_KEY_<scan code>=<key name>; records only match the
+# named machines below and do not override systemd's 60-keyboard.hwdb elsewhere.
+
+###########################################################
+# Google
+###########################################################
+
+# Dell Latitude 7410 Chromebook Enterprise (Drallion, Drallion360; LineageOS PC
+# issue #448). The Wilco EC sends the display brightness keys as E0 15 and E0 11,
+# which atkbd does not map.
+evdev:atkbd:dmi:bvn*:bvr*:bd*:svnGOOGLE:pnDrallion*:*
+evdev:atkbd:dmi:bvn*:bvr*:bd*:svnGoogle:pnDrallion*:*
+ KEYBOARD_KEY_95=brightnessdown
+ KEYBOARD_KEY_91=brightnessup

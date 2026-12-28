@@ -25,6 +25,55 @@ for gov_file in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
     fi
 done
 
+# --- Portable quirks and memory tuning carried over from the LineageOS PC tree -
+# Attribution: device/pc/pc_x86_64/rootdir/{pc-tablet.sh,pc-wakeup.sh} and
+# init.pc.tuning.rc, Copyright 2026 Mateus Seiboth, Apache-2.0 (see
+# THIRD_PARTY_NOTICES and docs/ANDROID_LINEAGE_PC_INTEGRATION.md).
+
+# zram has no seek time, so reading several pages ahead for one swap-in only wastes RAM.
+if [ -w /proc/sys/vm/page-cluster ]; then
+    echo 0 > /proc/sys/vm/page-cluster 2>/dev/null || true
+fi
+
+# Room for software that maps many small memory regions; only a limit, no cost until used.
+max_map="$(cat /proc/sys/vm/max_map_count 2>/dev/null || true)"
+if [ -w /proc/sys/vm/max_map_count ] && [[ "$max_map" =~ ^[0-9]+$ ]] && [ "$max_map" -lt 1048576 ]; then
+    echo 1048576 > /proc/sys/vm/max_map_count 2>/dev/null || true
+fi
+
+# Prefer firmware-offered S3 ("deep") over s2idle, as s2idle can drain batteries when a driver
+# does not reach a low state. `unified.mem_sleep=s2idle|deep` on the kernel command line overrides.
+mem_sleep_mode="deep"
+for arg in $(cat /proc/cmdline 2>/dev/null || true); do
+    case "$arg" in
+        unified.mem_sleep=deep|unified.mem_sleep=s2idle) mem_sleep_mode="${arg#unified.mem_sleep=}" ;;
+    esac
+done
+if [ -w /sys/power/mem_sleep ]; then
+    sleep_modes="$(tr -d '[]' < /sys/power/mem_sleep 2>/dev/null || true)"
+    case " $sleep_modes " in
+        *" $mem_sleep_mode "*) echo "$mem_sleep_mode" > /sys/power/mem_sleep 2>/dev/null || true ;;
+    esac
+fi
+
+# Surface Go (1/2/3) firmware reports a PS/2 keyboard even without the Type Cover; release the
+# phantom i8042 KBD port and keep it in manual bind mode so resume does not bind atkbd again.
+# Only these exact DMI names are touched, because elsewhere the i8042 keyboard may be real.
+if [ "$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" = "Microsoft Corporation" ]; then
+    case "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" in
+        "Surface Go"|"Surface Go 2"|"Surface Go 3")
+            for port in /sys/devices/platform/i8042/serio*; do
+                [ -d "$port" ] || continue
+                [ "$(cat "$port/description" 2>/dev/null)" = "i8042 KBD port" ] || continue
+                if [ -w "$port/bind_mode" ] && [ -w "$port/drvctl" ]; then
+                    printf manual > "$port/bind_mode" 2>/dev/null || true
+                    printf none > "$port/drvctl" 2>/dev/null || true
+                fi
+            done
+            ;;
+    esac
+fi
+
 # Hardware tier (also read by the Flex & Health card).
 MEM_KB="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 2000000)"
 IS_VM=0
