@@ -105,6 +105,9 @@ Use **Diagnostics Center → Export bundle**. Review the content list before sha
 
 VirtualBox manual testing is **NOT TESTED** by the project; Secure Boot is disabled; no non-free firmware/drivers; audio, camera, Bluetooth and WiFi hardware are not verified; accessibility features are minimal; no PTY terminal; Waydroid/Android is unavailable in VMs; Wine is optional; no mobile ARM64 phone image is claimed.
 
+- **Cosmetic: installed system console shows the live-image hint.** On the installed system, `/etc/issue` still prints `Live evaluation image - login user: user, password: live (no network services)` above the login prompt on VT/serial consoles, because the installer engine does not rewrite `/etc/issue`. The live `user` account is removed and only the account you created exists (root is locked); to tidy the banner on an installed system, edit `/etc/issue` as root/sudo. Recorded as a known cosmetic issue from CI run #31.
+- **Installed-system `apt-get update`:** the image's APT is configured for the controlled snapshot `20261218T000000Z` and sets `Acquire::Check-Valid-Until=false`; guest-side `apt-get update`/install transactions were **NOT TESTED** in CI run #31. If `apt-get update` fails on your network, check `/etc/apt/sources.list.d/` and DNS/NAT first.
+
 ## 11. Hardware quirks carried over from the LineageOS PC tree
 
 These quirks are staged in the image and are **NOT TESTED** on the named physical hardware; they are guarded so they do nothing on other machines.

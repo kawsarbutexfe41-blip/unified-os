@@ -1,7 +1,8 @@
 # UNIFIED OS — VirtualBox Installation Guide (Desktop Evaluation 1.0, amd64)
 
-- **Status of VirtualBox testing:** **NOT TESTED.** The automated BIOS/UEFI checks run in QEMU under GitHub Actions. VirtualBox is an optional, owner-run manual evaluation on the Windows laptop; nothing in VirtualBox is claimed as passed until the owner records a result (Section 9).
-- **Subject:** `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso`
+- **Status of VirtualBox testing:** **NOT TESTED.** The automated BIOS/UEFI checks run in QEMU KVM under GitHub Actions — run #31 (`52333649654`, commit `c2f80d68d8e0d1ed6d26179f78846ac947367840`) PASSED live BIOS/UEFI boot to greeter, BIOS/UEFI unattended install, installed-disk boot, greeter sign-in, and 2 GB/4 GB performance probes. VirtualBox is an optional, owner-run manual evaluation on the 4 GB Windows laptop; nothing in VirtualBox is claimed as passed until the owner records a result (Section 5).
+- **Subject:** `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso` — 728,760,320 bytes (695.0 MiB), SHA-256 `3827131ce1c310dfa1fa1106bf31c5cf4752e3695548edb27bcc377d422d063f`
+- **Artifact download:** GitHub Actions run #31 artifact `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64` (`https://github.com/kawsarbutexfe41-blip/unified-os/actions/runs/52333649654`) or mirror `https://nightly.link/kawsarbutexfe41-blip/unified-os/actions/runs/52333649654/UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.zip`
 - **Related:** `docs/USER_GUIDE.md`, `docs/TROUBLESHOOTING.md`, `docs/COMPATIBILITY_MATRIX.md`, `docs/FINAL_BUILD_GUIDE.md`
 
 ## 1. What you need
@@ -23,7 +24,7 @@ Get-FileHash .\UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso -Algorithm SHA256 | F
 Get-Content .\UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso.sha256
 ```
 
-The computed hash must equal the value in the `.sha256` file (case-insensitive). **Do not boot an ISO whose hash does not match.**
+The computed hash must equal **`3827131ce1c310dfa1fa1106bf31c5cf4752e3695548edb27bcc377d422d063f`** (also in the `.sha256` file; size 728,760,320 bytes), case-insensitive. **Do not boot an ISO whose hash does not match.**
 
 ## 2. Suggested VirtualBox configuration
 

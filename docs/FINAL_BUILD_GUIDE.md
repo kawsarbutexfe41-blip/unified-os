@@ -2,16 +2,16 @@
 
 - **Deliverable:** `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso` (+ `.sha256`, `PACKAGE-MANIFEST.txt`, `THIRD_PARTY_NOTICES.txt`)
 - **Build environment:** GitHub-hosted Actions runner (`ubuntu-24.04`) running a **digest-pinned Debian 13 (trixie) container**
-- **Status in this workspace (2026-12-26):** source, configuration, scripts and workflows are complete and statically checked; **the build has NOT run yet** and no ISO exists yet. The build requires the private `unified-os` GitHub repository (Actions) or an equivalent authorized Linux x86_64 host. See `reports/DEVELOPMENT_STATUS.md`.
+- **Status (2026-12-28):** **BUILT AND ALL AUTOMATED TESTS PASSED** — GitHub Actions run #31 (`52333649654`), commit `c2f80d68d8e0d1ed6d26179f78846ac947367840`, built `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso` (**728,760,320 bytes**, SHA-256 `3827131ce1c310dfa1fa1106bf31c5cf4752e3695548edb27bcc377d422d063f`) and passed live-image verification, QEMU BIOS/UEFI live smoke (KVM: 24 s / 22 s), desktop Rust unit + static tests (61 tests, 11 checks), BIOS/UEFI installer + installed boot + greeter sign-in tests (KVM), and 2 GB/4 GB performance probes (KVM). See `reports/FINAL_BUILD_REPORT.md` and `reports/FINAL_TEST_REPORT.md`.
 
-Nothing in this guide claims that a build or test passed. Results are recorded by CI and listed in `reports/FINAL_BUILD_REPORT.md` and `reports/FINAL_TEST_REPORT.md`.
+Results in this repository come from CI runs; features not exercised by run #31 remain marked NOT TESTED in the reports.
 
 ## 1. What is built
 
 | Component | Source | Notes |
 |---|---|---|
-| First-party desktop suite | `desktop/` (single Cargo package `horizon-desktop`, 16 binaries) | Rust 2021 + GTK4 0.9 + gtk4-layer-shell 0.4, built offline against Debian's `/usr/share/cargo/registry` |
-| Live image | `config/live-build/` (live-build `auto/config`, 109-package list, includes, chroot hook) | Debian 13 trixie, amd64, `iso-hybrid`, syslinux + GRUB-EFI, `main contrib` only |
+| First-party desktop suite | `desktop/` (single Cargo package `horizon-desktop`, 22 staged executables, 24 test binaries) | Rust 2021 + GTK4 0.9 + gtk4-layer-shell 0.4, built offline against Debian's `/usr/share/cargo/registry` (rustc/cargo 1.85.1, 71 crates locked at build time) |
+| Live image | `config/live-build/` (live-build `auto/config`, 115-package list, includes, chroot hook) | Debian 13 trixie, amd64, `iso-hybrid`, syslinux + GRUB-EFI, `main contrib` only; 570 installed packages in the built image |
 | Installer | `desktop/src/bin/horizon-installer.rs` (UI) + `config/live-build/config/includes.chroot/usr/bin/horizon-install-engine` (privileged bash engine) | Custom Horizon Installer; BIOS + UEFI |
 | Session / greeter | `horizon-session`, `horizon-greeter-session`, `/etc/greetd/config.toml`, `/etc/xdg/labwc/rc.xml`, `autostart` | greetd → cage (greeter, unprivileged) → horizon-greeter → labwc (user session) |
 | Test and evidence harness | `scripts/`, `.github/workflows/` | QEMU BIOS/UEFI smoke, desktop static + Rust unit tests, unattended installer test, 2 GB/4 GB memory measurements |
@@ -29,7 +29,7 @@ These pins are mirrored in `scripts/ci-run.sh`, `.github/workflows/build-iso.yml
 
 ## 2. CI build (supported path)
 
-1. Owner creates the private GitHub repository `unified-os`, enables Actions, and pushes `main`.
+1. Repository `https://github.com/kawsarbutexfe41-blip/unified-os` with Actions enabled; build is triggered by pushing to `main` or manual dispatch.
 2. A push to `main` or a manual dispatch starts `.github/workflows/build-iso.yml` (`build-desktop-evaluation-iso`):
    - **Job `preflight`** (unprivileged, `permissions: contents: read`): runs `scripts/ci-preflight.sh` — shell syntax for every script/hook, XML and desktop-entry validation, forbidden CI patterns (`pull_request_target`), generated-image/secret checks, JSON validation.
    - **Job `build`** (needs preflight, `timeout-minutes: 420`): runs privileged steps only inside the digest-pinned container via `scripts/ci-run.sh`.
@@ -49,10 +49,10 @@ These pins are mirrored in `scripts/ci-run.sh`, `.github/workflows/build-iso.yml
 ### Runner resource and time limits (honest declaration)
 
 - GitHub-hosted `ubuntu-24.04` standard runners provide 4 vCPU / 16 GB RAM / ~14 GB SSD workspace. Workflow records actual CPU/RAM/disk in `runner-resources.txt`.
-- Standard runners normally have **no `/dev/kvm`**. Scripts detect KVM and otherwise use **TCG software emulation**, clearly labelled in every report. Memory counters come from the guest kernel and do not depend on CPU emulation speed; boot/install timings under TCG are slow and are *not* performance measurements.
+- Scripts detect KVM and otherwise use **TCG software emulation**, clearly labelled in every report. Memory counters come from the guest kernel and do not depend on CPU emulation speed; boot/install timings under TCG are slow and are *not* performance measurements. Run #31 ran with KVM present (`accel=kvm` in all JSON results; `runner-resources.txt`: 4 vCPU, 15,983 MiB RAM, 85 GB free disk, `/dev/kvm` present).
 - Job timeout is **420 minutes**. Default timeouts: live smoke 600 s (KVM) / 1500 s (TCG) per firmware mode; installer install 1500 s / 3000 s; installed boot 600 s / 1500 s; greeter sign-in session 180 s / 300 s; performance boot 600 s / 1800 s, probe 480 s / 1800 s per VM. If a real run hits these limits, the failure is recorded as FAILED/NOT TESTED, never as passed, and the timeouts are adjusted from measurements in a follow-up change.
 - Disk: the build tree (live-build chroot + binary + ISO + QEMU QCOW2 test disks + sparse 25 GB-class targets) is large; installer test disks are sparse QCOW2 files and are deleted with the runner. The free-space check is part of `runner-resources.txt`.
-- **ISO size, build time and artifact size are NOT MEASURED until the first successful CI run.** Expected artifact size is multiple gigabytes, which affects artifact retention/upload time; figures are recorded from the run, never estimated in reports.
+- **Measured in run #31:** ISO 728,760,320 bytes (695.0 MiB); build metadata written `2026-12-28T16:15:16Z`, ISO generated `2026-12-28T16:19:52Z` (live-build ~4 min 36 s; desktop `cargo build --release` ~3 min 20 s); tests ran until ~16:38 UTC; owner artifact bundle ZIP 721,301,769 bytes including the ISO.
 
 ## 3. Reproducing the build outside GitHub Actions
 
@@ -117,6 +117,11 @@ The artifact `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64` (`artifacts/bundle/`) con
 
 **ISO hash comparisons and package manifest consistency are reported separately.** The SHA-256 proves the bytes you downloaded are the bytes CI built; it says nothing about reproducibility. Package manifest consistency (the same package names/versions as the build inputs) is checked from the dpkg database. No bit-for-bit reproducible-ISO claim is made.
 
-## 6. What can go wrong first (known first-run risks)
+## 6. Known environment caveats for future builds
 
-These are unverified until the first CI run: live-build inside a privileged container; debootstrap from the snapshot mirror; offline Cargo resolution against Debian's packaged crate registry; compile/API errors in the Rust GTK4 code; greetd → cage → labwc DRM/VT handoff under QEMU `std` VGA with `WLR_RENDERER=pixman`; GRUB BIOS + UEFI installation inside the chroot; installed-disk boot on OVMF; sign-in automation timing under TCG; and total workflow duration on a TCG-only runner. Each failure will be reported with its log and fixed forward; nothing here is pre-claimed as working.
+Run #31 exercised the full pipeline successfully (live-build inside the privileged digest-pinned container, debootstrap from snapshot `20261218T000000Z`, offline Cargo resolution against Debian's packaged crate registry, greetd → cage → labwc `WLR_RENDERER=pixman` handoff under QEMU `std` VGA, GRUB BIOS + UEFI installation inside the chroot, installed-disk boot on OVMF, greeter sign-in via QEMU `sendkey`). Future rebuild notes:
+
+- The pinned snapshot `20261218T000000Z` metadata is past `Valid-Until`; the build config uses `Acquire::Check-Valid-Until=false` for this controlled snapshot. If APT starts failing on expired metadata, add a `Valid-Until` override or re-pin the snapshot as a reviewed change.
+- Run #30 failed only at evidence collection because `verify-live-image.sh` wrote its output relative to `config/live-build`; fixed in commit `c2f80d6` (run #31 green). Keep `verify-live-image.sh` output paths repo-root-relative when editing.
+- `desktop/Cargo.lock` is generated at build time (71 crates) but not committed; committing it is an open follow-up (`reports/LICENSING_AUDIT_FINAL.md` §7).
+- Installed systems keep the live-image `/etc/issue` hint line (cosmetic; the installer engine does not rewrite `/etc/issue`).

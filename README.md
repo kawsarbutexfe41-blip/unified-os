@@ -9,14 +9,15 @@ UNIFIED OS is a lightweight, Debian 13 ("trixie") based operating system with tw
 
 ## Current status
 
-The project is in active implementation of the complete **Desktop Edition evaluation release**:
+The **Desktop Edition evaluation release** is built and passed all automated CI tests (GitHub Actions run #31, `52333649654`, commit `c2f80d6`):
 
-- Target artifact: `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso` (produced only by a real, recorded build; never committed to Git).
-- Build path: GitHub-hosted Actions runners in a digest-pinned Debian 13 container against a controlled APT snapshot, with QEMU BIOS/UEFI and installer tests on disposable QCOW2 disks.
-- Live progress, exact state, and open blockers: [`reports/DEVELOPMENT_STATUS.md`](reports/DEVELOPMENT_STATUS.md).
+- Artifact: `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64.iso` — 728,760,320 bytes, SHA-256 `3827131ce1c310dfa1fa1106bf31c5cf4752e3695548edb27bcc377d422d063f` (produced only by a real, recorded build; never committed to Git). Download from the run #31 `UNIFIED-OS-DESKTOP-EVALUATION-1.0-AMD64` Actions artifact (`https://github.com/kawsarbutexfe41-blip/unified-os/actions/runs/52333649654`).
+- Build path: GitHub-hosted Actions runners in a digest-pinned Debian 13 container against the controlled APT snapshot `20261218T000000Z`, with QEMU KVM BIOS/UEFI smoke, BIOS/UEFI unattended installer + installed boot + greeter sign-in tests on disposable QCOW2 disks, and 2 GB/4 GB performance probes.
+- Passed in run #31: live-image verification, QEMU BIOS 24 s / UEFI 22 s live boot to greeter, 61 Rust unit tests + 11 desktop static checks, BIOS/UEFI installer and installed sessions, 2 GB/4 GB memory probes (19/19 apps launched). VirtualBox manual testing, physical hardware, audio/WiFi, Wine/Waydroid and GUI click-through remain **NOT TESTED** or **NOT SUPPORTED by design**.
+- Live progress and open follow-ups: [`reports/DEVELOPMENT_STATUS.md`](reports/DEVELOPMENT_STATUS.md). Full results: [`reports/FINAL_TEST_REPORT.md`](reports/FINAL_TEST_REPORT.md), [`reports/FINAL_BUILD_REPORT.md`](reports/FINAL_BUILD_REPORT.md), [`reports/PERFORMANCE_REPORT.md`](reports/PERFORMANCE_REPORT.md), [`reports/INSTALLER_TEST_REPORT.md`](reports/INSTALLER_TEST_REPORT.md).
 - Phase 0 research and decisions: [`docs/`](docs/) and [`reports/`](reports/).
 
-Nothing in this repository claims a test passed unless the result is recorded from an actual run. See `reports/FINAL_TEST_REPORT.md` (once generated) for PASSED / FAILED / SKIPPED / NOT TESTED results.
+Nothing in this repository claims a test passed unless the result is recorded from an actual run; features not exercised by run #31 are marked PASSED / FAILED / SKIPPED / NOT TESTED in the reports.
 
 ## Repository layout
 

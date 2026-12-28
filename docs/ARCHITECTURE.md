@@ -1,8 +1,8 @@
 # UNIFIED OS — System Architecture
 
 - **Version:** 0.1 (Phase 0 baseline; not implemented).
-- **Audit date:** 2026-12-26.
-- **Status:** Phase 0 design accepted as the baseline; **Phase 1 approved on 2026-12-26 for P1-01..P1-06 only** (build/boot foundation, login prompt only; no desktop). Not yet validated by a build or runtime test. Project license **GPL-3.0-or-later** approved for first-party source (third-party licenses preserved; `THIRD_PARTY_NOTICES` maintained). Non-free firmware is **excluded from the first minimal Phase 1 ISO**.
+- **Audit date:** 2026-12-26; current-status note added 2026-12-28.
+- **Status:** This Phase 0 design remains the baseline, but the shipped scope expanded to the **Desktop Edition evaluation release**, which was built and passed all automated CI tests in run #31 (`52333649654`, commit `c2f80d6`): custom desktop session, 22 staged `horizon-*` executables, custom Horizon Installer, live ISO 728,760,320 bytes (SHA-256 `3827131ce1c310dfa1fa1106bf31c5cf4752e3695548edb27bcc377d422d063f`), QEMU BIOS/UEFI live + installer + installed-session tests and 2 GB/4 GB probes PASSED, with VirtualBox manual testing and physical hardware **NOT TESTED**. See `reports/DEVELOPMENT_STATUS.md`, `reports/FINAL_BUILD_REPORT.md`, `reports/FINAL_TEST_REPORT.md`. Project license **GPL-3.0-or-later** approved for first-party source (third-party licenses preserved; `THIRD_PARTY_NOTICES` maintained). Non-free firmware remains **excluded**.
 - **Naming note:** "UNIFIED OS", `horizon-*` binary names, and `org.unifiedos.*` D-Bus names are working placeholders. Final product name, domain, and D-Bus namespace require owner/trademark decisions before public release.
 
 ## 1. Scope and constraints

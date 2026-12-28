@@ -96,7 +96,7 @@ Choose in **Settings** or the **Control Center**; stored system-wide in `/etc/un
 | **Desktop Standard** | Full visual experience | Decorative background orbs, live CPU/memory sampling, 1 s clock refresh. |
 | **Compatibility Mode** | Keep the desktop responsive while reserving headroom for Wine and other compatibility layers | No extra compatibility service starts automatically. |
 
-Memory figures for idle and per-application use in 2 GB and 4 GB VMs are measured by the automated probe and reported in `reports/PERFORMANCE_REPORT.md` (PSS, RSS, kernel, cache, available and used are reported separately). The 200 MiB idle user-space PSS is a stretch target only and not a release blocker.
+Memory figures for idle and per-application use in 2 GB and 4 GB VMs are measured by the automated probe and reported in `reports/PERFORMANCE_REPORT.md` (PSS, RSS, kernel, cache, available and used are reported separately). Measured in CI run #31 (live ISO, Desktop Lite default, KVM): 2 GB VM idle MemAvailable 1,481,284 KiB (1446.6 MiB), user-space PSS 342,445 KiB (334.4 MiB); 4 GB VM idle MemAvailable 3,390,552 KiB (3311.1 MiB), user-space PSS 341,745 KiB (333.7 MiB); all 19 probed built-in apps launched successfully in both VMs. The 200 MiB idle user-space PSS is a stretch target only and not a release blocker (measured ~334 MiB does not meet it).
 
 ## 5. Installing UNIFIED OS
 
