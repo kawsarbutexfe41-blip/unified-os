@@ -52,7 +52,30 @@ if [ -n "$ISOLINUX_CFG" ] && [ -f "$ISOLINUX_CFG" ]; then
         mv -f "$tmp" "$ISOLINUX_CFG"
         echo "unified binary hook: added SERIAL/CONSOLE to isolinux.cfg"
     fi
+    # Debian live-build defaults syslinux/isolinux to timeout 0, which waits
+    # indefinitely at the splash menu. QEMU smoke tests have no keyboard input,
+    # so make the default live entry boot automatically after 5 seconds.
+    if grep -qiE '^[[:space:]]*timeout[[:space:]]' "$ISOLINUX_CFG"; then
+        sed -i -E 's/^([[:space:]]*timeout[[:space:]]+).*/\150/' "$ISOLINUX_CFG"
+        echo "unified binary hook: set isolinux timeout to 50"
+    else
+        printf 'timeout 50\n' >> "$ISOLINUX_CFG"
+        echo "unified binary hook: added isolinux timeout 50"
+    fi
 else
     echo "unified binary hook: WARNING isolinux.cfg not found" >&2
     find "$BINARY" -type f -name '*.cfg' -path '*isolinux*' 2>/dev/null | head
 fi
+
+# --- GRUB auto-boot timeout (UEFI) -----------------------------------------
+# live-build leaves GRUB with no timeout (waits indefinitely). Add a short
+# timeout so the default live entry boots without keyboard input.
+for grubcfg in $(find "$BINARY" -type f -name 'config.cfg' -path '*grub*' 2>/dev/null); do
+    if grep -qiE '^[[:space:]]*set[[:space:]]+timeout=' "$grubcfg"; then
+        sed -i -E 's/^([[:space:]]*set[[:space:]]+timeout=).*/\15/' "$grubcfg"
+        echo "unified binary hook: set GRUB timeout in $grubcfg"
+    else
+        printf '\nset timeout=5\n' >> "$grubcfg"
+        echo "unified binary hook: added GRUB timeout to $grubcfg"
+    fi
+done
