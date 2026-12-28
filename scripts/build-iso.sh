@@ -76,6 +76,6 @@ ISO_SHA256="$(sha256sum "$DOWNSTREAM_ISO" | awk '{print $1}')"
 # Package manifest + license inventory + "no non-free firmware" check.
 bash "$ROOT/scripts/generate-package-manifest.sh"
 bash "$ROOT/scripts/generate-license-inventory.sh"
-bash "$ROOT/scripts/verify-live-image.sh" "$DOWNSTREAM_ISO" "$LB_DIR/chroot"
+OUT="$ROOT/artifacts/live-image-check.txt" bash "$ROOT/scripts/verify-live-image.sh" "$DOWNSTREAM_ISO" "$LB_DIR/chroot"
 
 echo "[build-iso] built $DOWNSTREAM_ISO ($ISO_SIZE bytes) sha256=$ISO_SHA256"

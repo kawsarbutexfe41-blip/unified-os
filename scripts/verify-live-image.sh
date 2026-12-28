@@ -3,9 +3,16 @@
 # image) and record the check as evidence.
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ISO="${1:?usage: verify-live-image.sh <iso> [chroot-dir]}"
-CHROOT_DIR="${2:-config/live-build/chroot}"
+CHROOT_DIR="${2:-$ROOT/config/live-build/chroot}"
 OUT="${OUT:-artifacts/live-image-check.txt}"
+# Resolve relative paths against the repository root, not the caller's cwd
+# (build-iso.sh runs this from inside config/live-build).
+case "$OUT" in
+  /*) ;;
+  *) OUT="$ROOT/$OUT" ;;
+esac
 mkdir -p "$(dirname "$OUT")"
 
 fail=0
